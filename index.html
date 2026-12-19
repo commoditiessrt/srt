@@ -30,6 +30,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 .green{color:#22c55e}.red{color:#ef4444}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .itemRow{background:#0f172a;padding:12px;border-radius:12px;margin:8px 0;border:1px solid #334155}
 #dbStatus{font-size:12px;color:#22c55e;margin:8px 0}#loginErr{color:#ef4444;min-height:20px}
+.groupBox{background:#0f172a;padding:12px;border-radius:12px;margin:10px 0;border:2px solid #facc15}
+.groupHead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.groupRow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #334155;padding:8px 0}
+.metaBig{background:#1e293b;border:2px solid #facc15;border-radius:14px;padding:16px;margin-top:14px}
+.metaBig h3{color:#facc15;margin:0 0 10px 0}
 @media(max-width:700px){
 #side{width:230px;left:-240px;box-shadow:4px 0 20px rgba(0,0,0,.6)}
 #side.open{left:0}
@@ -44,8 +49,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 
 <div id="login"><div class="loginBox">
 <h1>SRT COMMODITIES</h1><p>Admin Login</p>
-<input id="loginUser" placeholder="User" autocomplete="username">
-<input id="loginPass" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin()">
+<form autocomplete="off" onsubmit="return false">
+<input id="loginUser" placeholder="User" autocomplete="off">
+<input id="loginPass" type="password" placeholder="Password" autocomplete="new-password" onkeydown="if(event.key=='Enter')doLogin()">
+</form>
 <p id="loginErr"></p>
 <button class="btn" onclick="doLogin()">Login</button>
 </div></div>
@@ -55,70 +62,76 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 <button onclick="doLogout()" style="color:#ef4444;font-weight:bold">Logout</button></div>
 <div id="main">
 <div id="topbar"><button onclick="document.getElementById('side').classList.toggle('open')">&#9776;</button><b>SRT COMMODITIES</b></div>
-<section id="sec-dashboard"><h2>Dashboard</h2><div class="grid" id="stats"></div></section>
+<section id="sec-dashboard"><h2>Dashboard</h2><div class="grid" id="stats"></div>
+<div class="card"><h3>Admin Wise</h3><div id="adminWise"></div></div>
+<div class="card"><h3>Vendor Wise</h3><div id="vendorWise"></div></div>
+<div class="metaBig"><h3>Summary</h3><div class="grid" id="metaGrid"></div><label>Patti %</label><input id="pattiPctInput" type="number" autocomplete="off" onchange="updatePatti(this.value)" style="max-width:140px"></div>
+</section>
 
 <section id="sec-trades" style="display:none"><div class="card"><h3 id="tradeTitle">Trades</h3>
-<select id="tAdmin"></select><select id="tClient" onchange="autoAll()"></select>
-<select id="tVendor" onchange="autoAll()"></select>
+<select id="tAdmin" autocomplete="off"></select><select id="tClient" onchange="autoAll()" autocomplete="off"></select>
+<select id="tVendor" onchange="autoAll()" autocomplete="off"></select>
 <div id="itemRows"></div><button class="btn greenBtn" onclick="addRow()">+ Item</button>
-<input id="tSettlement" type="number" placeholder="Settlement" oninput="total()">
+<input id="tSettlement" type="number" placeholder="Settlement" autocomplete="off" oninput="total()">
 <p id="multiTotal"></p><button class="btn" onclick="saveTrade()">Save</button>
 <button class="btn" id="cancelTrade" style="display:none;background:#94a3b8" onclick="cancelEdit()">Cancel</button></div>
 <div class="card"><h3>Report</h3><div class="row2">
-<select id="fAdmin" onchange="render()"></select><select id="fVendor" onchange="render()"></select>
-<select id="fClient" onchange="render()"></select><select id="fItem" onchange="render()"></select></div>
+<select id="fAdmin" onchange="render()" autocomplete="off"></select><select id="fVendor" onchange="render()" autocomplete="off"></select>
+<select id="fClient" onchange="render()" autocomplete="off"></select><select id="fItem" onchange="render()" autocomplete="off"></select></div>
 <label><input type="checkbox" id="hideComm" style="width:auto" onchange="toggleHide()"> Hide Commission</label>
-<div style="overflow:auto"><table><thead><tr><th>ID</th><th>Admin</th><th>Client</th><th>Vendor</th><th>Item</th><th>Qty</th><th>P&L</th><th>Brokerage</th><th class="commCol">Commission</th><th>Settlement</th><th>Net</th><th>Action</th></tr></thead><tbody id="tradeList"></tbody></table></div>
+<div id="tradeList"></div>
 <button class="btn pdf" onclick="printPDF('Report',filtered(),false)">PDF</button></div></section>
 
 <section id="sec-clients" style="display:none"><div class="card"><h3>Clients</h3>
-<input id="cName" placeholder="Name"><input id="cIds" placeholder="ID">
-<input id="cRemark" placeholder="Remark">
+<form autocomplete="off" onsubmit="return false">
+<input id="cName" placeholder="Name" autocomplete="off"><input id="cIds" placeholder="ID" autocomplete="off">
+<input id="cRemark" placeholder="Remark" autocomplete="off">
+</form>
 <h4>Brokerage / Lot</h4><div id="brkBoxes"></div>
 <button class="btn" onclick="saveClient()">Save</button>
 <button class="btn" id="cancelClient" style="display:none;background:#94a3b8" onclick="clearClient()">Cancel</button>
-<input id="sClient" class="search" placeholder="Search ID / Name" oninput="renderLists()">
+<input id="sClient" class="search" placeholder="Search ID / Name" autocomplete="off" oninput="renderLists()">
 <div id="clientList"></div></div></section>
 
 <section id="sec-vendors" style="display:none"><div class="card"><h3>Vendors</h3>
-<input id="vName" placeholder="Name"><button class="btn" onclick="saveVendor()">Save</button>
+<input id="vName" placeholder="Name" autocomplete="off"><button class="btn" onclick="saveVendor()">Save</button>
 <button class="btn" id="cancelVendor" style="display:none;background:#94a3b8" onclick="clearVendor()">Cancel</button>
-<input id="sVendor" class="search" placeholder="Search Name" oninput="renderLists()">
+<input id="sVendor" class="search" placeholder="Search Name" autocomplete="off" oninput="renderLists()">
 <div id="vendorList"></div></section>
 
 <section id="sec-admins" style="display:none"><div class="card"><h3>Business Admins</h3>
-<input id="aName" placeholder="Name"><button class="btn" onclick="saveAdmin()">Save</button>
+<input id="aName" placeholder="Name" autocomplete="off"><button class="btn" onclick="saveAdmin()">Save</button>
 <button class="btn" id="cancelAdmin" style="display:none;background:#94a3b8" onclick="clearAdmin()">Cancel</button>
-<input id="sAdmin" class="search" placeholder="Search Name" oninput="renderLists()">
+<input id="sAdmin" class="search" placeholder="Search Name" autocomplete="off" oninput="renderLists()">
 <div id="adminList"></div></section>
 
 <section id="sec-items" style="display:none"><div class="card"><h3>Items / Commodities</h3>
-<input id="iName" placeholder="Name"><button class="btn" onclick="saveItem()">Save</button>
+<input id="iName" placeholder="Name" autocomplete="off"><button class="btn" onclick="saveItem()">Save</button>
 <button class="btn" id="cancelItem" style="display:none;background:#94a3b8" onclick="clearItem()">Cancel</button>
-<input id="sItem" class="search" placeholder="Search Name" oninput="renderLists()">
+<input id="sItem" class="search" placeholder="Search Name" autocomplete="off" oninput="renderLists()">
 <div id="itemList"></div></section>
 
 <section id="sec-brokerage" style="display:none"><div class="card"><h3>Brokerage Settings</h3>
-<select id="bClient"></select><select id="bItem"></select><input id="bAmt" type="number" placeholder="Brokerage / Lot">
+<select id="bClient" autocomplete="off"></select><select id="bItem" autocomplete="off"></select><input id="bAmt" type="number" placeholder="Brokerage / Lot" autocomplete="off">
 <button class="btn" onclick="saveBrk()">Save</button>
-<input id="sBrk" class="search" placeholder="Search ID / Name / Item" oninput="renderLists()">
+<input id="sBrk" class="search" placeholder="Search ID / Name / Item" autocomplete="off" oninput="renderLists()">
 <div id="brkList"></div></div></section>
 
 <section id="sec-commission" style="display:none"><div class="card"><h3>Commission Settings</h3>
-<select id="cmVendor"></select><select id="cmClient"></select><select id="cmItem"></select>
-<input id="cmAmt" type="number" placeholder="Commission / Lot">
-<button class="btn" onclick="saveComm()">Save</button>
-<input id="sComm" class="search" placeholder="Search ID / Name / Vendor / Item" oninput="renderLists()">
-<div id="commList"></div></section>
+<select id="cmVendor" onchange="renderCmBoxes()" autocomplete="off"></select><select id="cmClient" onchange="renderCmBoxes()" autocomplete="off"></select>
+<div id="cmBoxes"></div>
+<button class="btn" onclick="saveCommAll()">Save</button>
+<input id="sComm" class="search" placeholder="Search ID / Name / Vendor / Item" autocomplete="off" oninput="renderLists()">
+<div id="commList"></div></div></section>
 
 <section id="sec-accounts" style="display:none"><div class="card"><h3>Accounts</h3>
-<select id="accType" onchange="render()"><option value="admin">Admin</option><option value="vendor">Vendor</option><option value="client">Client</option></select>
-<select id="accName" onchange="render()"></select><div id="accSummary"></div>
-<div style="overflow:auto"><table><thead><tr><th>ID</th><th>Admin</th><th>Client</th><th>Vendor</th><th>Item</th><th>Qty</th><th>P&L</th><th>Brokerage</th><th class="commCol">Commission</th><th>Settlement</th><th>Net</th></tr></thead><tbody id="accList"></tbody></table></div>
+<select id="accType" onchange="render()" autocomplete="off"><option value="admin">Admin</option><option value="vendor">Vendor</option><option value="client">Client</option></select>
+<select id="accName" onchange="render()" autocomplete="off"></select><div id="accSummary"></div>
+<div id="accList"></div>
 <button class="btn pdf" onclick="accPDF()">PDF</button></div></section>
 
 <section id="sec-payments" style="display:none"><div class="card"><h3>Payments</h3>
-<select id="pClient"></select><input id="pAmt" type="number" placeholder="Amount"><input id="pNote" placeholder="Note">
+<select id="pClient" autocomplete="off"></select><input id="pAmt" type="number" placeholder="Amount" autocomplete="off"><input id="pNote" placeholder="Note" autocomplete="off">
 <button class="btn" onclick="savePayment()">Save</button>
 <button class="btn" id="cancelPay" style="display:none;background:#94a3b8" onclick="clearPay()">Cancel</button>
 <div id="payList"></div></div></section>
@@ -136,9 +149,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBkFzZHJ101zWncibcNJNMDaXCLpL0UlU0",authDomain:"srt-commodities.firebaseapp.com",projectId:"srt-commodities",storageBucket:"srt-commodities.firebasestorage.app",messagingSenderId:"365682192699",appId:"1:365682192699:web:b9e3ab0ec7837add59c71e"});
 const auth=firebase.auth(),db=firebase.firestore(),docRef=db.collection("srt").doc("main");
-let S={admins:[],clients:[],vendors:[],items:["Copper","Crude Oil","Zinc","Natural Gas","Gold","Mgold","Silver","Msilver"],trades:[],brk:[],comm:[],payments:[],history:[],hideComm:false};
+let S={admins:[],clients:[],vendors:[],items:["Copper","Crude Oil","Zinc","Natural Gas","Gold","Mgold","Silver","Msilver"],trades:[],brk:[],comm:[],payments:[],history:[],hideComm:false,pattiPct:10};
 let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="";
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/'/g,"\\'");
+const q2=v=>(parseFloat(v)||0).toFixed(2);
+const fmt=v=>"₹"+(parseFloat(v)||0).toFixed(0);
 function doLogin(){
  let u=$("loginUser").value.trim().toLowerCase(),p=$("loginPass").value;
  if(!u||!p){$("loginErr").innerText="User / Password";return}
@@ -158,7 +173,7 @@ auth.onAuthStateChanged(user=>{
 });
 function startDB(){
  if(unsub)unsub();
- unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}loaded=true;migrate();$("dbStatus").innerText="Database Connected";$("dbStatus").style.color="#22c55e";render();checkSunday()},
+ unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}if(S.pattiPct===undefined)S.pattiPct=10;loaded=true;migrate();$("dbStatus").innerText="Database Connected";$("dbStatus").style.color="#22c55e";render();checkSunday()},
  e=>{$("dbStatus").innerText="Connecting...";$("dbStatus").style.color="#facc15";setTimeout(startDB,1500)});
 }
 function keyOf(c){return c&&c.ids&&c.ids.length?String(sortIds(c.ids)[0]):""}
@@ -179,6 +194,8 @@ function save(){localStorage.setItem("srtNew",JSON.stringify(S));render();if(loa
 try{let l=JSON.parse(localStorage.getItem("srtNew")||"null");if(l)S={...S,...l}}catch(e){}
 function stl(t){return parseFloat(t.settlement)||0}
 function net(t){return (S.hideComm?t.pnl-t.brk:t.pnl-t.brk-t.comm)+stl(t)}
+function vendorNet(t){return t.pnl-t.brk+t.comm+stl(t)}
+function netFor(t,ty){return ty=="vendor"?vendorNet(t):net(t)}
 function clientNet(t){return t.pnl-t.brk+stl(t)}
 function sortIds(a){return[...a].sort((x,y)=>(parseFloat(x)||999999)-(parseFloat(y)||999999))}
 function sortedClients(){return[...S.clients].sort((a,b)=>((parseFloat(sortIds(a.ids||[])[0])||999999)-(parseFloat(sortIds(b.ids||[])[0])||999999)))}
@@ -192,10 +209,35 @@ function refreshItemRows(){
  let sig=S.items.join("|");if(sig==itemsSig)return;itemsSig=sig;
  document.querySelectorAll(".itemRow .it").forEach(sel=>{let v=sel.value;let list=v&&!S.items.includes(v)?[v,...S.items]:S.items;sel.innerHTML=opts(list,"Item",v);sel.value=v});
 }
+function groupedHTML(list,action,ty){
+ if(!list.length)return "No Data";
+ let groups={};
+ list.forEach(t=>{let k=String(t.clientKey||"")+"|"+String(t.clientId||"")+"|"+t.c;if(!groups[k])groups[k]=[];groups[k].push(t)});
+ let html="";
+ Object.values(groups).forEach(g=>{
+  let p=g.reduce((s,t)=>s+t.pnl,0),b=g.reduce((s,t)=>s+t.brk,0),c=g.reduce((s,t)=>s+t.comm,0),st=g.reduce((s,t)=>s+stl(t),0),q=g.reduce((s,t)=>s+(parseFloat(t.qty)||0),0);
+  let n=g.reduce((s,t)=>s+netFor(t,ty),0);
+  let t0=g[0];
+  html+=`<div class="groupBox"><div class="groupHead"><span><span class="badge">ID: ${t0.clientId||"-"}</span> <b>${t0.c}</b> | ${t0.admin||"-"} | ${t0.v||"-"}</span><span>Qty ${q2(q)} | P&L ${fmt(p)} | Net <b class="${n>=0?'green':'red'}">${fmt(n)}</b></span></div>`;
+  g.forEach(t=>{
+   let tn=netFor(t,ty);
+   html+=`<div class="groupRow"><span><b>${t.item}</b> | Qty ${q2(t.qty)} | P&L ${fmt(t.pnl)} | Brk ${fmt(t.brk)} | <span class="commCol" style="display:${S.hideComm?'none':''}">Comm ${fmt(t.comm)} | </span>Settle ${fmt(stl(t))} | Net <b class="${tn>=0?'green':'red'}">${fmt(tn)}</b></span><span>${action?`<button class="small edit" onclick="editT(${t.id})">Edit</button><button class="small del" onclick="delT(${t.id})">Delete</button>`:""}</span></div>`;
+  });
+  html+=`</div>`;
+ });
+ return html;
+}
 function render(){
  let tp=S.trades.reduce((s,t)=>s+t.pnl,0),tb=S.trades.reduce((s,t)=>s+t.brk,0),tc=S.trades.reduce((s,t)=>s+t.comm,0),ts=S.trades.reduce((s,t)=>s+stl(t),0),tq=S.trades.reduce((s,t)=>s+(parseFloat(t.qty)||0),0);
- let cards=[["Total Trades",S.trades.length],["Clients",S.clients.length],["Active Clients",S.clients.filter(isActive).length],["Vendors",S.vendors.length],["Commodities",S.items.length],["Total Quantity",tq],["P&L","₹"+tp.toFixed(0)],["Brokerage","₹"+tb.toFixed(0)],["Commission",S.hideComm?"Hidden":"₹"+tc.toFixed(0)],["Settlement","₹"+ts.toFixed(0)],["Net","₹"+((S.hideComm?tp-tb:tp-tb-tc)+ts).toFixed(0)]];
+ let cards=[["Total Trades",S.trades.length],["Clients",S.clients.length],["Active Clients",S.clients.filter(isActive).length],["Vendors",S.vendors.length],["Commodities",S.items.length],["Total Quantity",q2(tq)],["P&L",fmt(tp)],["Brokerage",fmt(tb)],["Commission",S.hideComm?"Hidden":fmt(tc)],["Settlement",fmt(ts)],["Net",fmt((S.hideComm?tp-tb:tp-tb-tc)+ts)]];
  $("stats").innerHTML=cards.map(c=>`<div class="stat"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
+ let aw="";S.admins.forEach(a=>{let l=S.trades.filter(t=>t.admin==a);let n=l.reduce((s,t)=>s+net(t),0);aw+=`<div class="chip"><span>${a}</span><b class="${n>=0?'green':'red'}">${fmt(n)}</b></div>`});
+ $("adminWise").innerHTML=aw||"No Data";
+ let vw="";S.vendors.forEach(v=>{let l=S.trades.filter(t=>t.v==v);let c=l.reduce((s,t)=>s+t.comm,0);vw+=`<div class="chip"><span>${v}</span><b>${fmt(c)}</b></div>`});
+ $("vendorWise").innerHTML=vw||"No Data";
+ let meta=tp+tb,pct=parseFloat(S.pattiPct)||0,patti=meta*pct/100,final=meta-patti;
+ $("metaGrid").innerHTML=[["Total P&L",fmt(tp)],["Total Brokerage",fmt(tb)],["META",fmt(meta)],["PATTI ("+pct+"%)",fmt(patti)],["FINAL",fmt(final)]].map(c=>`<div class="stat"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
+ if(document.activeElement!==$("pattiPctInput"))$("pattiPctInput").value=pct;
  keep("tAdmin",opts(S.admins,"Admin"));keep("tVendor",opts(S.vendors,"Vendor"));
  keep("tClient",`<option value="Self">Self</option>`+sortedClients().map(c=>`<option value="${keyOf(c)}">${label(c)}${isActive(c)?"":" - Inactive"}</option>`).join(""));
  keep("fAdmin",`<option value="All">All Admins</option>`+S.admins.map(x=>`<option>${x}</option>`).join(""));
@@ -204,10 +246,11 @@ function render(){
  keep("fItem",`<option value="All">All Items</option>`+S.items.map(x=>`<option>${x}</option>`).join(""));
  $("hideComm").checked=!!S.hideComm;
  document.querySelectorAll(".commCol").forEach(e=>e.style.display=S.hideComm?"none":"");
- $("tradeList").innerHTML=filtered().map(t=>row(t,true)).join("")||`<tr><td colspan="12">No Data</td></tr>`;
- refreshItemRows();renderBrkBoxes();renderLists();renderAccounts();renderHistory();
+ $("tradeList").innerHTML=groupedHTML(filtered(),true,"report");
+ refreshItemRows();renderBrkBoxes();renderLists();renderAccounts();renderHistory();renderCmBoxes();
 }
-function row(t,action){let n=net(t);return `<tr><td><span class="badge">ID: ${t.clientId||"-"}</span></td><td>${t.admin||"-"}</td><td>${t.c}</td><td>${t.v||"-"}</td><td>${t.item}</td><td>${t.qty||"-"}</td><td class="${t.pnl>=0?'green':'red'}">₹${t.pnl.toFixed(0)}</td><td>₹${t.brk.toFixed(0)}</td><td class="commCol" style="display:${S.hideComm?'none':''}">₹${t.comm.toFixed(0)}</td><td>₹${stl(t).toFixed(0)}</td><td class="${n>=0?'green':'red'}">₹${n.toFixed(0)}</td>${action?`<td><button class="small edit" onclick="editT(${t.id})">Edit</button><button class="small del" onclick="delT(${t.id})">Delete</button></td>`:""}</tr>`}
+function updatePatti(v){S.pattiPct=parseFloat(v)||0;save()}
+function row(t,action){let n=net(t);return `<tr><td><span class="badge">ID: ${t.clientId||"-"}</span></td><td>${t.admin||"-"}</td><td>${t.c}</td><td>${t.v||"-"}</td><td>${t.item}</td><td>${q2(t.qty)}</td><td class="${t.pnl>=0?'green':'red'}">${fmt(t.pnl)}</td><td>${fmt(t.brk)}</td><td class="commCol" style="display:${S.hideComm?'none':''}">${fmt(t.comm)}</td><td>${fmt(stl(t))}</td><td class="${n>=0?'green':'red'}">${fmt(n)}</td>${action?`<td><button class="small edit" onclick="editT(${t.id})">Edit</button><button class="small del" onclick="delT(${t.id})">Delete</button></td>`:""}</tr>`}
 function filtered(){let l=S.trades;if($("fAdmin").value!="All")l=l.filter(t=>t.admin==$("fAdmin").value);if($("fVendor").value!="All")l=l.filter(t=>t.v==$("fVendor").value);if($("fClient").value=="Self")l=l.filter(t=>t.c=="Self");else if($("fClient").value!="All")l=l.filter(t=>String(t.clientKey)==$("fClient").value);if($("fItem").value!="All")l=l.filter(t=>t.item==$("fItem").value);return[...l].sort((a,b)=>(parseFloat(a.clientId)||999999)-(parseFloat(b.clientId)||999999))}
 function rateRow(x,i,fn,arr){
  let h=`<div class="rate"><span>${x.item} - ₹${x.amt} / Lot</span><span>`;
@@ -239,7 +282,7 @@ function renderLists(){
  S.items.forEach((v,i)=>{if(has(v,qi))h+=`<div class="chip"><span>${v}</span><span><button class="small edit" onclick="editI(${i})">Edit</button><button class="small del" onclick="delI(${i})">Delete</button></span></div>`});
  $("itemList").innerHTML=h||"No Data";
  keep("bClient",clientOpts("Client"));keep("bItem",opts(S.items,"Item"));
- keep("cmVendor",opts(S.vendors,"Vendor"));keep("cmClient",`<option value="">All Clients</option>`+sortedClients().map(c=>`<option value="${keyOf(c)}">${label(c)}${isActive(c)?"":" - Inactive"}</option>`).join(""));keep("cmItem",opts(S.items,"Item"));
+ keep("cmVendor",opts(S.vendors,"Vendor"));keep("cmClient",clientOpts("Client"));
  keep("pClient",clientOpts("Client"));
  let bg={};S.brk.forEach((x,i)=>{let k=String(x.clientKey||x.client);if(!bg[k])bg[k]=[];bg[k].push({x:x,i:i})});
  h="";
@@ -283,9 +326,33 @@ function renderBrkBoxes(force){
  S.items.forEach(it=>{
   let f=S.brk.find(x=>String(x.clientKey)==k&&x.item==it);
   let v=old[it]!==undefined&&old[it]!==""?old[it]:(f?f.amt:"");
-  h+=`<label>${it}</label><input class="brkBox" data-item="${it}" type="number" placeholder="${it} Brokerage / Lot" value="${v}">`;
+  h+=`<label>${it}</label><input class="brkBox" data-item="${it}" type="number" placeholder="${it} Brokerage / Lot" autocomplete="off" value="${v}">`;
  });
  $("brkBoxes").innerHTML=h;
+}
+function renderCmBoxes(){
+ let v=$("cmVendor").value,k=$("cmClient").value;
+ if(!v||!k){$("cmBoxes").innerHTML="<p style='color:#94a3b8'>Select Vendor and Client</p>";return}
+ let h="";
+ S.items.forEach(it=>{
+  let f=S.comm.find(x=>x.vendor==v&&String(x.clientKey||"")==String(k)&&x.item==it);
+  h+=`<label>${it}</label><input class="cmBox" data-item="${it}" type="number" placeholder="${it} Commission / Lot" autocomplete="off" value="${f?f.amt:""}">`;
+ });
+ $("cmBoxes").innerHTML=h;
+}
+function saveCommAll(){
+ let v=$("cmVendor").value,k=$("cmClient").value;
+ if(!v||!k)return alert("Vendor / Client");
+ let c=clientByKey(k);
+ document.querySelectorAll(".cmBox").forEach(x=>{
+  let it=x.dataset.item,val=x.value.trim();
+  let idx=S.comm.findIndex(y=>y.vendor==v&&String(y.clientKey||"")==String(k)&&y.item==it);
+  if(val===""){if(idx>=0)S.comm.splice(idx,1);return}
+  let amt=parseFloat(val)||0;
+  if(idx>=0){S.comm[idx].amt=amt;S.comm[idx].client=c?c.name:""}
+  else S.comm.push({vendor:v,client:c?c.name:"",clientKey:k,item:it,amt});
+ });
+ save();autoAll();alert("Saved");
 }
 function saveClient(){
  let name=$("cName").value.trim(),remark=$("cRemark").value.trim(),ids=sortIds([...new Set($("cIds").value.split(",").map(x=>x.trim()).filter(Boolean))]);
@@ -321,8 +388,8 @@ function clearItem(){editItem=-1;$("iName").value="";$("cancelItem").style.displ
 function delI(i){if(confirm("Delete?")){S.items.splice(i,1);save()}}
 function saveBrk(){let k=$("bClient").value,it=$("bItem").value,amt=parseFloat($("bAmt").value);if(!k||!it||isNaN(amt))return alert("Client / Item / Brokerage");let c=clientByKey(k);let f=S.brk.find(x=>String(x.clientKey)==k&&x.item==it);if(f){f.amt=amt;f.client=c.name}else S.brk.push({client:c.name,clientKey:k,item:it,amt});$("bAmt").value="";save();autoAll()}
 function editBrk(i){$("bClient").value=S.brk[i].clientKey;$("bItem").value=S.brk[i].item;$("bAmt").value=S.brk[i].amt;window.scrollTo(0,0)}
-function saveComm(){let v=$("cmVendor").value,k=$("cmClient").value,it=$("cmItem").value,amt=parseFloat($("cmAmt").value);if(!v||!it||isNaN(amt))return alert("Vendor / Item / Commission");let c=k?clientByKey(k):null;let f=S.comm.find(x=>x.vendor==v&&x.item==it&&String(x.clientKey||"")==k);if(f){f.amt=amt;f.client=c?c.name:""}else S.comm.push({vendor:v,client:c?c.name:"",clientKey:k,item:it,amt});$("cmAmt").value="";save();autoAll()}
-function editComm(i){$("cmVendor").value=S.comm[i].vendor;$("cmClient").value=S.comm[i].clientKey||"";$("cmItem").value=S.comm[i].item;$("cmAmt").value=S.comm[i].amt;window.scrollTo(0,0)}
+function saveComm(){saveCommAll()}
+function editComm(i){$("cmVendor").value=S.comm[i].vendor;$("cmClient").value=S.comm[i].clientKey||"";renderCmBoxes();window.scrollTo(0,0)}
 function savePayment(){let k=$("pClient").value,amt=parseFloat($("pAmt").value);if(!k||isNaN(amt))return alert("Client / Amount");let c=clientByKey(k);let o={client:c.name,clientKey:k,amt,note:$("pNote").value};if(editPay>=0)S.payments[editPay]=o;else S.payments.unshift(o);clearPay();save()}
 function editP(i){editPay=i;$("pClient").value=S.payments[i].clientKey;$("pAmt").value=S.payments[i].amt;$("pNote").value=S.payments[i].note||"";$("cancelPay").style.display="block"}
 function clearPay(){editPay=-1;$("pAmt").value="";$("pNote").value="";$("cancelPay").style.display="none"}
@@ -332,11 +399,11 @@ function addRow(p){
  let d=document.createElement("div");d.className="itemRow";
  let list=p&&p.item&&!S.items.includes(p.item)?[p.item,...S.items]:S.items;
  let h=`<button class="small del" style="float:right" onclick="this.parentElement.remove();total()">Delete</button>`;
- h+=`<select class="it" onchange="autoRow(this.parentElement)">`+opts(list,"Item",p?p.item:"")+`</select>`;
- h+=`<input class="qty" type="number" placeholder="Qty / Lot" value="${p?p.qty||"":""}" oninput="autoRow(this.parentElement)">`;
- h+=`<input class="pnl" type="number" placeholder="P&L" value="${p?p.pnl:""}" oninput="total()">`;
- h+=`<input class="brk" type="number" placeholder="Brokerage" value="${p?p.brk:""}" oninput="total()">`;
- h+=`<input class="comm" type="number" placeholder="Commission" value="${p?p.comm:""}" oninput="total()">`;
+ h+=`<select class="it" onchange="autoRow(this.parentElement)" autocomplete="off">`+opts(list,"Item",p?p.item:"")+`</select>`;
+ h+=`<input class="qty" type="number" placeholder="Qty / Lot" autocomplete="off" value="${p?p.qty||"":""}" oninput="autoRow(this.parentElement)">`;
+ h+=`<input class="pnl" type="number" placeholder="P&L" autocomplete="off" value="${p?p.pnl:""}" oninput="total()">`;
+ h+=`<input class="brk" type="number" placeholder="Brokerage" autocomplete="off" value="${p?p.brk:""}" oninput="total()">`;
+ h+=`<input class="comm" type="number" placeholder="Commission" autocomplete="off" value="${p?p.comm:""}" oninput="total()">`;
  d.innerHTML=h;$("itemRows").appendChild(d);itemsSig=S.items.join("|");
  if(!p)autoRow(d);total();
 }
@@ -364,26 +431,28 @@ function renderAccounts(){
  if(ty=="client")keep("accName",clientOpts("Name"));
  else keep("accName",opts(ty=="admin"?S.admins:S.vendors,"Name"));
  let l=accTrades();
- let p=l.reduce((s,t)=>s+t.pnl,0),b=l.reduce((s,t)=>s+t.brk,0),c=l.reduce((s,t)=>s+t.comm,0),st=l.reduce((s,t)=>s+stl(t),0),n=(ty=="client"?p-b:(S.hideComm?p-b:p-b-c))+st;
- $("accSummary").innerHTML=`<div class="grid"><div class="stat"><small>Trades</small><b>${l.length}</b></div><div class="stat"><small>P&L</small><b>₹${p.toFixed(0)}</b></div><div class="stat"><small>Brokerage</small><b>₹${b.toFixed(0)}</b></div><div class="stat"><small>Commission</small><b>${S.hideComm?"Hidden":"₹"+c.toFixed(0)}</b></div><div class="stat"><small>Settlement</small><b>₹${st.toFixed(0)}</b></div><div class="stat"><small>Net</small><b>₹${n.toFixed(0)}</b></div></div>`;
- $("accList").innerHTML=l.map(t=>row(t,false)).join("")||`<tr><td colspan="11">No Data</td></tr>`;
+ let p=l.reduce((s,t)=>s+t.pnl,0),b=l.reduce((s,t)=>s+t.brk,0),c=l.reduce((s,t)=>s+t.comm,0),st=l.reduce((s,t)=>s+stl(t),0),n=l.reduce((s,t)=>s+netFor(t,ty),0);
+ $("accSummary").innerHTML=`<div class="grid"><div class="stat"><small>Trades</small><b>${l.length}</b></div><div class="stat"><small>P&L</small><b>${fmt(p)}</b></div><div class="stat"><small>Brokerage</small><b>${fmt(b)}</b></div><div class="stat"><small>Commission</small><b>${S.hideComm?"Hidden":fmt(c)}</b></div><div class="stat"><small>Settlement</small><b>${fmt(st)}</b></div><div class="stat"><small>Net</small><b>${fmt(n)}</b></div></div>`;
+ $("accList").innerHTML=groupedHTML(l,false,ty);
 }
-function printPDF(title,list,isClient){
+function printPDF(title,list,isClient,ty){
  if(!list.length)return alert("No Data");
- let p=list.reduce((s,t)=>s+t.pnl,0),b=list.reduce((s,t)=>s+t.brk,0),c=list.reduce((s,t)=>s+t.comm,0),st=list.reduce((s,t)=>s+stl(t),0),n=(isClient?p-b:(S.hideComm?p-b:p-b-c))+st;
+ let p=list.reduce((s,t)=>s+t.pnl,0),b=list.reduce((s,t)=>s+t.brk,0),c=list.reduce((s,t)=>s+t.comm,0),st=list.reduce((s,t)=>s+stl(t),0);
+ let n=isClient?p-b:(ty=="vendor"?p-b+c:(S.hideComm?p-b:p-b-c))+st;
  let rows="";
  list.forEach(t=>{
-  if(isClient)rows+=`<tr><td>${t.item}</td><td>${t.qty||"-"}</td><td>₹${t.pnl.toFixed(0)}</td><td>₹${t.brk.toFixed(0)}</td><td>₹${stl(t).toFixed(0)}</td><td>₹${clientNet(t).toFixed(0)}</td></tr>`;
+  let tn=isClient?clientNet(t):(ty=="vendor"?vendorNet(t):net(t));
+  if(isClient)rows+=`<tr><td>${t.item}</td><td>${q2(t.qty)}</td><td>${fmt(t.pnl)}</td><td>${fmt(t.brk)}</td><td>${fmt(stl(t))}</td><td>${fmt(clientNet(t))}</td></tr>`;
   else{
-   rows+=`<tr><td>${t.clientId||"-"}</td><td>${t.admin}</td><td>${t.c}</td><td>${t.v}</td><td>${t.item}</td><td>${t.qty||"-"}</td><td>₹${t.pnl.toFixed(0)}</td><td>₹${t.brk.toFixed(0)}</td>`;
-   if(!S.hideComm)rows+=`<td>₹${t.comm.toFixed(0)}</td>`;
-   rows+=`<td>₹${stl(t).toFixed(0)}</td><td>₹${net(t).toFixed(0)}</td></tr>`;
+   rows+=`<tr><td>${t.clientId||"-"}</td><td>${t.admin}</td><td>${t.c}</td><td>${t.v}</td><td>${t.item}</td><td>${q2(t.qty)}</td><td>${fmt(t.pnl)}</td><td>${fmt(t.brk)}</td>`;
+   if(!S.hideComm)rows+=`<td>${fmt(t.comm)}</td>`;
+   rows+=`<td>${fmt(stl(t))}</td><td>${fmt(tn)}</td></tr>`;
   }
  });
  let head=isClient?`<tr><th>Item</th><th>Qty</th><th>P&L</th><th>Brokerage</th><th>Settlement</th><th>Net</th></tr>`:`<tr><th>ID</th><th>Admin</th><th>Client</th><th>Vendor</th><th>Item</th><th>Qty</th><th>P&L</th><th>Brokerage</th>${S.hideComm?"":"<th>Commission</th>"}<th>Settlement</th><th>Net</th></tr>`;
- let box=`<div>P&L<br><b>₹${p.toFixed(0)}</b></div><div>Brokerage<br><b>₹${b.toFixed(0)}</b></div>`;
- if(!isClient&&!S.hideComm)box+=`<div>Commission<br><b>₹${c.toFixed(0)}</b></div>`;
- box+=`<div>Settlement<br><b>₹${st.toFixed(0)}</b></div><div>Net<br><b>₹${n.toFixed(0)}</b></div>`;
+ let box=`<div>P&L<br><b>${fmt(p)}</b></div><div>Brokerage<br><b>${fmt(b)}</b></div>`;
+ if(!isClient&&!S.hideComm)box+=`<div>Commission<br><b>${fmt(c)}</b></div>`;
+ box+=`<div>Settlement<br><b>${fmt(st)}</b></div><div>Net<br><b>${fmt(n)}</b></div>`;
  let w=window.open("","_blank");
  let html=`<html><head><title>${title}</title><style>body{font-family:Arial;padding:20px}h1,h2,p{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:8px;text-align:center}.box{display:flex;gap:10px;flex-wrap:wrap}.box div{flex:1;border:1px solid #000;padding:12px;text-align:center}</style></head><body>`;
  html+=`<h1>SRT COMMODITIES</h1><h2>${title}</h2><p>${new Date().toLocaleDateString("en-IN")}</p>`;
@@ -392,8 +461,8 @@ function printPDF(title,list,isClient){
  w.document.write(html);w.document.close();
 }
 function clientPDF(k){let c=clientByKey(k);printPDF(c?label(c):"Client",S.trades.filter(t=>String(t.clientKey)==String(k)),true)}
-function personPDF(ty,name){let l=S.trades.filter(t=>ty=="admin"?t.admin==name:ty=="vendor"?t.v==name:false);printPDF(name,l,false)}
-function accPDF(){let ty=$("accType").value;if(ty=="client")clientPDF($("accName").value);else printPDF($("accName").value||"Accounts",accTrades(),false)}
+function personPDF(ty,name){let l=S.trades.filter(t=>ty=="admin"?t.admin==name:ty=="vendor"?t.v==name:false);printPDF(name,l,false,ty)}
+function accPDF(){let ty=$("accType").value;if(ty=="client")clientPDF($("accName").value);else printPDF($("accName").value||"Accounts",accTrades(),false,ty)}
 function saturday(){let d=new Date();if(d.getDay()==0)d.setDate(d.getDate()-1);else if(d.getDay()!=6)d.setDate(d.getDate()-((d.getDay()+1)%7));return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})+" (Saturday)"}
 function archiveNow(){if(!S.trades.length)return alert("No Data");if(!confirm("Archive?"))return;let lab=prompt("Date",saturday());if(lab==null)return;S.history.unshift({date:lab,time:new Date().toLocaleString("en-IN"),trades:JSON.parse(JSON.stringify(S.trades))});S.trades=[];save();alert("Saved")}
 function checkSunday(){let d=new Date();if(d.getDay()!=0||!S.trades.length)return;let key="sunday-"+d.toDateString();if(localStorage.getItem(key))return;localStorage.setItem(key,"1");S.history.unshift({date:saturday(),time:new Date().toLocaleString("en-IN"),trades:JSON.parse(JSON.stringify(S.trades))});S.trades=[];save()}
@@ -401,13 +470,13 @@ function renderHistory(){
  let h="";
  S.history.forEach((x,i)=>{
   let p=x.trades.reduce((s,t)=>s+t.pnl,0);
-  h+=`<div class="chip"><span>${x.date}<br><small>${x.trades.length} Trades | P&L ₹${p.toFixed(0)}</small></span><span>`;
+  h+=`<div class="chip"><span>${x.date}<br><small>${x.trades.length} Trades | P&L ${fmt(p)}</small></span><span>`;
   h+=`<button class="small pdf" onclick="viewHistory(${i})">View</button>`;
   h+=`<button class="small del" onclick="if(confirm('Delete?')){S.history.splice(${i},1);save()}">Delete</button></span></div>`;
  });
  $("historyList").innerHTML=h||"No Data";
 }
-function viewHistory(i){let h=S.history[i];$("historyDetail").innerHTML=`<h3>${h.date}</h3><div style="overflow:auto"><table><tr><th>ID</th><th>Admin</th><th>Client</th><th>Vendor</th><th>Item</th><th>Qty</th><th>P&L</th><th>Brokerage</th><th>Commission</th><th>Settlement</th><th>Net</th></tr>${h.trades.map(t=>row(t,false)).join("")}</table></div><button class="btn pdf" onclick="printPDF('${esc(h.date)}',S.history[${i}].trades,false)">PDF</button>`}
+function viewHistory(i){let h=S.history[i];$("historyDetail").innerHTML=`<h3>${h.date}</h3>${groupedHTML(h.trades,false,"report")}<button class="btn pdf" onclick="printPDF('${esc(h.date)}',S.history[${i}].trades,false)">PDF</button>`}
 function exportData(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="SRT-Backup.json";a.click()}
 function importData(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{try{S={...S,...JSON.parse(e.target.result)};migrate();save();alert("Saved")}catch(x){alert("Error")}};r.readAsText(f)}
 function resetTrades(){if(!S.trades.length)return alert("No Trades");if(prompt("Type RESET")==="RESET"){S.trades=[];save();alert("Trades Reset")}}
