@@ -5,42 +5,45 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f172a;color:#fff}
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#000;color:#fff;min-height:100vh}
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.loginBox{background:#1e293b;padding:26px;border-radius:16px;width:100%;max-width:380px;text-align:center;border:2px solid #facc15}
+.loginBox{background:#111;padding:26px;border-radius:16px;width:100%;max-width:380px;text-align:center;border:2px solid #facc15;box-shadow:0 10px 40px rgba(255,255,255,.08)}
 .loginBox h1{color:#facc15;font-size:24px}
-#app{display:none;min-height:100vh}#side{width:210px;background:#111827;padding:14px;position:fixed;height:100%;overflow:auto;z-index:50;transition:left .25s}
-#side h2{color:#facc15;font-size:19px}#side button{width:100%;text-align:left;background:transparent;color:#fff;padding:11px;border:0;border-radius:8px;font-size:15px;cursor:pointer}
+#app{display:none;min-height:100vh}#side{width:210px;background:#0a0a0a;padding:14px;position:fixed;height:100%;overflow:auto;z-index:50;transition:left .25s;border-right:1px solid #2a2a2a}
+#side h2{color:#facc15;font-size:19px}#side button{width:100%;text-align:left;background:transparent;color:#e5e5e5;padding:11px;border:0;border-radius:8px;font-size:15px;cursor:pointer}
 #side button.on{background:#facc15;color:#000;font-weight:bold}#main{margin-left:210px;padding:16px;width:calc(100% - 210px)}
 #topbar{display:none}
-.card{background:#1e293b;border-radius:14px;padding:16px;margin-bottom:14px;border:2px solid #334155}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.stat{background:#1e293b;padding:16px;border-radius:12px;border:2px solid #facc15}.stat small{color:#94a3b8}.stat b{display:block;font-size:24px;margin-top:6px;color:#facc15}
-input,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:0;font-size:16px}
-.search{border:2px solid #facc15;background:#0f172a;color:#fff}
+.card{background:#111;border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid #2a2a2a;box-shadow:0 4px 18px rgba(0,0,0,.6)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#1a1a1a;padding:16px;border-radius:12px;border:1px solid #2e2e2e}.stat small{color:#a3a3a3}.stat b{display:block;font-size:24px;margin-top:6px;color:#facc15}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #333;font-size:16px;background:#1a1a1a;color:#fff}
+input::placeholder{color:#777}select option{background:#1a1a1a;color:#fff}
+.search{border:2px solid #facc15;background:#1a1a1a;color:#fff}
 button.btn{width:100%;padding:13px;background:#facc15;color:#000;font-weight:bold;border:0;border-radius:10px;margin-top:8px;font-size:16px;cursor:pointer}
 .small{width:auto;padding:7px 10px;font-size:13px;margin:2px;border:0;border-radius:8px;cursor:pointer;font-weight:bold}
 .edit{background:#facc15}.del{background:#ef4444;color:#fff}.pdf{background:#3b82f6;color:#fff}.greenBtn{background:#22c55e;color:#fff}
-.inactiveBtn{background:#64748b;color:#fff}.activeBtn{background:#22c55e;color:#fff}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #334155;padding:8px;text-align:center}
-.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f172a;padding:10px;border-radius:10px;margin:6px 0;flex-wrap:wrap;border:1px solid #334155}
-.chip.inactive{opacity:.75;border-color:#64748b}
-.box{background:#0f172a;padding:12px;border-radius:12px;margin:8px 0;border:1px solid #334155}
-.rate{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #334155;padding:7px 0;flex-wrap:wrap}
+.inactiveBtn{background:#444;color:#fff}.activeBtn{background:#22c55e;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a2a2a;padding:8px;text-align:center}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1a1a1a;padding:10px;border-radius:10px;margin:6px 0;flex-wrap:wrap;border:1px solid #2a2a2a}
+.chip.inactive{opacity:.75;border-color:#444}
+.box{background:#1a1a1a;padding:12px;border-radius:12px;margin:8px 0;border:1px solid #2a2a2a}
+.rate{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #2a2a2a;padding:7px 0;flex-wrap:wrap}
 .badge{background:#facc15;color:#000;padding:2px 7px;border-radius:6px;font-size:12px;font-weight:bold}
 .green{color:#22c55e}.red{color:#ef4444}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.itemRow{background:#0f172a;padding:12px;border-radius:12px;margin:8px 0;border:1px solid #334155}
-#dbStatus{font-size:12px;color:#22c55e;margin:8px 0}#loginErr{color:#ef4444;min-height:20px}
-.groupBox{background:#0f172a;padding:12px;border-radius:12px;margin:10px 0;border:2px solid #facc15}
+.itemRow{background:#1a1a1a;padding:12px;border-radius:12px;margin:8px 0;border:1px solid #2a2a2a}
+#dbStatus{font-size:18px;margin:8px 0;line-height:1}#loginErr{color:#ef4444;min-height:20px}
+#who{font-size:15px;color:#facc15;margin:6px 0;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+.groupBox{background:#1a1a1a;padding:12px;border-radius:12px;margin:10px 0;border:2px solid #facc15}
 .groupHead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.groupRow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #334155;padding:8px 0}
-.metaBig{background:#1e293b;border:2px solid #facc15;border-radius:14px;padding:16px;margin-top:14px}
+.groupRow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #2a2a2a;padding:8px 0}
+.metaBig{background:#111;border:2px solid #facc15;border-radius:14px;padding:16px;margin-top:14px}
 .metaBig h3{color:#facc15;margin:0 0 10px 0}
+h2,h3{color:#fff}
 @media(max-width:700px){
-#side{width:230px;left:-240px;box-shadow:4px 0 20px rgba(0,0,0,.6)}
+#side{width:230px;left:-240px;box-shadow:4px 0 20px rgba(0,0,0,.8)}
 #side.open{left:0}
 #side h2{font-size:17px}#side button{font-size:15px;padding:12px}
 #main{margin-left:0;width:100%;padding:10px}
-#topbar{display:flex;align-items:center;gap:12px;background:#111827;padding:10px 12px;border-radius:12px;margin-bottom:12px;border:2px solid #facc15}
+#topbar{display:flex;align-items:center;gap:12px;background:#0a0a0a;padding:10px 12px;border-radius:12px;margin-bottom:12px;border:2px solid #facc15}
 #topbar button{background:#facc15;color:#000;border:0;border-radius:8px;font-size:20px;padding:6px 12px;cursor:pointer;font-weight:bold}
 #topbar b{color:#facc15;font-size:17px}
 .row2{grid-template-columns:1fr}
@@ -58,7 +61,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 </div></div>
 
 <div id="app">
-<div id="side"><h2>SRT COMMODITIES</h2><div id="dbStatus">Connecting...</div><div id="who" style="font-size:13px;color:#facc15;margin:6px 0"></div><div id="menu"></div>
+<div id="side"><h2>SRT COMMODITIES</h2><div id="dbStatus">🔴</div><div id="who"></div><div id="menu"></div>
 <button onclick="doLogout()" style="color:#ef4444;font-weight:bold">Logout</button></div>
 <div id="main">
 <div id="topbar"><button onclick="document.getElementById('side').classList.toggle('open')">&#9776;</button><b>SRT COMMODITIES</b></div>
@@ -150,7 +153,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 firebase.initializeApp({apiKey:"AIzaSyBkFzZHJ101zWncibcNJNMDaXCLpL0UlU0",authDomain:"srt-commodities.firebaseapp.com",projectId:"srt-commodities",storageBucket:"srt-commodities.firebasestorage.app",messagingSenderId:"365682192699",appId:"1:365682192699:web:b9e3ab0ec7837add59c71e"});
 const auth=firebase.auth(),db=firebase.firestore(),docRef=db.collection("srt").doc("main");
 let S={admins:[],clients:[],vendors:[],items:["Copper","Crude Oil","Zinc","Natural Gas","Gold","Mgold","Silver","Msilver"],trades:[],brk:[],comm:[],payments:[],history:[],hideComm:false,pattiPct:10};
-let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="";
+let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="",curHist=-1;
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/'/g,"\\'");
 const q2=v=>(parseFloat(v)||0).toFixed(2);
 const fmt=v=>"₹"+(parseFloat(v)||0).toFixed(0);
@@ -165,7 +168,7 @@ function doLogout(){auth.signOut()}
 auth.onAuthStateChanged(user=>{
  if(user){
   $("login").style.display="none";$("app").style.display="flex";
-  $("who").innerText=user.email.replace("@srt.local","");
+  $("who").innerText=user.email.replace("@srt.local","").toUpperCase();
   if(!started){started=true;startDB()}
  }else{
   $("login").style.display="flex";$("app").style.display="none";$("loginPass").value="";
@@ -173,8 +176,9 @@ auth.onAuthStateChanged(user=>{
 });
 function startDB(){
  if(unsub)unsub();
- unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}if(S.pattiPct===undefined)S.pattiPct=10;loaded=true;migrate();$("dbStatus").innerText="Database Connected";$("dbStatus").style.color="#22c55e";render();checkSunday()},
- e=>{$("dbStatus").innerText="Connecting...";$("dbStatus").style.color="#facc15";setTimeout(startDB,1500)});
+ $("dbStatus").innerText="🔴";
+ unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}if(S.pattiPct===undefined)S.pattiPct=10;loaded=true;migrate();$("dbStatus").innerText="🟢";render();checkSunday()},
+ e=>{$("dbStatus").innerText="🔴";setTimeout(startDB,1500)});
 }
 function keyOf(c){return c&&c.ids&&c.ids.length?String(sortIds(c.ids)[0]):""}
 function clientByKey(k){return S.clients.find(c=>keyOf(c)==String(k))}
@@ -209,7 +213,7 @@ function refreshItemRows(){
  let sig=S.items.join("|");if(sig==itemsSig)return;itemsSig=sig;
  document.querySelectorAll(".itemRow .it").forEach(sel=>{let v=sel.value;let list=v&&!S.items.includes(v)?[v,...S.items]:S.items;sel.innerHTML=opts(list,"Item",v);sel.value=v});
 }
-function groupedHTML(list,action,ty){
+function groupedHTML(list,action,ty,histIdx){
  if(!list.length)return "No Data";
  let groups={};
  list.forEach(t=>{let k=String(t.clientKey||"")+"|"+String(t.clientId||"")+"|"+t.c;if(!groups[k])groups[k]=[];groups[k].push(t)});
@@ -221,7 +225,10 @@ function groupedHTML(list,action,ty){
   html+=`<div class="groupBox"><div class="groupHead"><span><span class="badge">ID: ${t0.clientId||"-"}</span> <b>${t0.c}</b> | ${t0.admin||"-"} | ${t0.v||"-"}</span><span>Qty ${q2(q)} | P&L ${fmt(p)} | Net <b class="${n>=0?'green':'red'}">${fmt(n)}</b></span></div>`;
   g.forEach(t=>{
    let tn=netFor(t,ty);
-   html+=`<div class="groupRow"><span><b>${t.item}</b> | Qty ${q2(t.qty)} | P&L ${fmt(t.pnl)} | Brk ${fmt(t.brk)} | <span class="commCol" style="display:${S.hideComm?'none':''}">Comm ${fmt(t.comm)} | </span>Settle ${fmt(stl(t))} | Net <b class="${tn>=0?'green':'red'}">${fmt(tn)}</b></span><span>${action?`<button class="small edit" onclick="editT(${t.id})">Edit</button><button class="small del" onclick="delT(${t.id})">Delete</button>`:""}</span></div>`;
+   let btns="";
+   if(histIdx!==undefined&&histIdx!==null&&histIdx>=0) btns=`<button class="small del" onclick="delHistoryTrade(${histIdx},${t.id})">Delete</button>`;
+   else if(action) btns=`<button class="small edit" onclick="editT(${t.id})">Edit</button><button class="small del" onclick="delT(${t.id})">Delete</button>`;
+   html+=`<div class="groupRow"><span><b>${t.item}</b> | Qty ${q2(t.qty)} | P&L ${fmt(t.pnl)} | Brk ${fmt(t.brk)} | <span class="commCol" style="display:${S.hideComm?'none':''}">Comm ${fmt(t.comm)} | </span>Settle ${fmt(stl(t))} | Net <b class="${tn>=0?'green':'red'}">${fmt(tn)}</b></span><span>${btns}</span></div>`;
   });
   html+=`</div>`;
  });
@@ -247,10 +254,12 @@ function render(){
  $("hideComm").checked=!!S.hideComm;
  document.querySelectorAll(".commCol").forEach(e=>e.style.display=S.hideComm?"none":"");
  $("tradeList").innerHTML=groupedHTML(filtered(),true,"report");
- refreshItemRows();renderBrkBoxes();renderLists();renderAccounts();renderHistory();renderCmBoxes();
+ refreshItemRows();renderBrkBoxes();renderLists();renderAccounts();renderHistory();
+ if(curHist>=0&&S.history[curHist]){let h=S.history[curHist];$("historyDetail").innerHTML=`<h3>${h.date}</h3><button class="small del" onclick="delHistory(${curHist})">Delete Full History</button> ${groupedHTML(h.trades,false,"report",curHist)}<button class="btn pdf" onclick="printPDF('${esc(h.date)}',S.history[${curHist}].trades,false)">PDF</button>`}
+ else if(curHist>=0){curHist=-1;$("historyDetail").innerHTML=""}
+ renderCmBoxes();
 }
 function updatePatti(v){S.pattiPct=parseFloat(v)||0;save()}
-function row(t,action){let n=net(t);return `<tr><td><span class="badge">ID: ${t.clientId||"-"}</span></td><td>${t.admin||"-"}</td><td>${t.c}</td><td>${t.v||"-"}</td><td>${t.item}</td><td>${q2(t.qty)}</td><td class="${t.pnl>=0?'green':'red'}">${fmt(t.pnl)}</td><td>${fmt(t.brk)}</td><td class="commCol" style="display:${S.hideComm?'none':''}">${fmt(t.comm)}</td><td>${fmt(stl(t))}</td><td class="${n>=0?'green':'red'}">${fmt(n)}</td>${action?`<td><button class="small edit" onclick="editT(${t.id})">Edit</button><button class="small del" onclick="delT(${t.id})">Delete</button></td>`:""}</tr>`}
 function filtered(){let l=S.trades;if($("fAdmin").value!="All")l=l.filter(t=>t.admin==$("fAdmin").value);if($("fVendor").value!="All")l=l.filter(t=>t.v==$("fVendor").value);if($("fClient").value=="Self")l=l.filter(t=>t.c=="Self");else if($("fClient").value!="All")l=l.filter(t=>String(t.clientKey)==$("fClient").value);if($("fItem").value!="All")l=l.filter(t=>t.item==$("fItem").value);return[...l].sort((a,b)=>(parseFloat(a.clientId)||999999)-(parseFloat(b.clientId)||999999))}
 function rateRow(x,i,fn,arr){
  let h=`<div class="rate"><span>${x.item} - ₹${x.amt} / Lot</span><span>`;
@@ -332,7 +341,7 @@ function renderBrkBoxes(force){
 }
 function renderCmBoxes(){
  let v=$("cmVendor").value,k=$("cmClient").value;
- if(!v||!k){$("cmBoxes").innerHTML="<p style='color:#94a3b8'>Select Vendor and Client</p>";return}
+ if(!v||!k){$("cmBoxes").innerHTML="<p style='color:#a3a3a3'>Select Vendor and Client</p>";return}
  let h="";
  S.items.forEach(it=>{
   let f=S.comm.find(x=>x.vendor==v&&String(x.clientKey||"")==String(k)&&x.item==it);
@@ -472,11 +481,13 @@ function renderHistory(){
   let p=x.trades.reduce((s,t)=>s+t.pnl,0);
   h+=`<div class="chip"><span>${x.date}<br><small>${x.trades.length} Trades | P&L ${fmt(p)}</small></span><span>`;
   h+=`<button class="small pdf" onclick="viewHistory(${i})">View</button>`;
-  h+=`<button class="small del" onclick="if(confirm('Delete?')){S.history.splice(${i},1);save()}">Delete</button></span></div>`;
+  h+=`<button class="small del" onclick="delHistory(${i})">Delete</button></span></div>`;
  });
  $("historyList").innerHTML=h||"No Data";
 }
-function viewHistory(i){let h=S.history[i];$("historyDetail").innerHTML=`<h3>${h.date}</h3>${groupedHTML(h.trades,false,"report")}<button class="btn pdf" onclick="printPDF('${esc(h.date)}',S.history[${i}].trades,false)">PDF</button>`}
+function viewHistory(i){curHist=i;render()}
+function delHistory(i){if(confirm("Delete Full History?")){S.history.splice(i,1);if(curHist==i)curHist=-1;if(curHist>i)curHist--;save()}}
+function delHistoryTrade(hi,tid){if(confirm("Delete this trade from History?")){S.history[hi].trades=S.history[hi].trades.filter(t=>t.id!=tid);save()}}
 function exportData(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="SRT-Backup.json";a.click()}
 function importData(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{try{S={...S,...JSON.parse(e.target.result)};migrate();save();alert("Saved")}catch(x){alert("Error")}};r.readAsText(f)}
 function resetTrades(){if(!S.trades.length)return alert("No Trades");if(prompt("Type RESET")==="RESET"){S.trades=[];save();alert("Trades Reset")}}
