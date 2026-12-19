@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SRT COMMODITIES</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f172a;color:#fff}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.loginBox{background:#1e293b;padding:26px;border-radius:16px;width:100%;max-width:380px;text-align:center;border:2px solid #facc15}
+.loginBox h1{color:#facc15;font-size:24px}
+#app{display:none;min-height:100vh}#side{width:210px;background:#111827;padding:14px;position:fixed;height:100%;overflow:auto;z-index:50;transition:left .25s}
+#side h2{color:#facc15;font-size:19px}#side button{width:100%;text-align:left;background:transparent;color:#fff;padding:11px;border:0;border-radius:8px;font-size:15px;cursor:pointer}
+#side button.on{background:#facc15;color:#000;font-weight:bold}#main{margin-left:210px;padding:16px;width:calc(100% - 210px)}
+#topbar{display:none}
+.card{background:#1e293b;border-radius:14px;padding:16px;margin-bottom:14px;border:2px solid #334155}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#1e293b;padding:16px;border-radius:12px;border:2px solid #facc15}.stat small{color:#94a3b8}.stat b{display:block;font-size:24px;margin-top:6px;color:#facc15}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:0;font-size:16px}
+.search{border:2px solid #facc15;background:#0f172a;color:#fff}
+button.btn{width:100%;padding:13px;background:#facc15;color:#000;font-weight:bold;border:0;border-radius:10px;margin-top:8px;font-size:16px;cursor:pointer}
+.small{width:auto;padding:7px 10px;font-size:13px;margin:2px;border:0;border-radius:8px;cursor:pointer;font-weight:bold}
+.edit{background:#facc15}.del{background:#ef4444;color:#fff}.pdf{background:#3b82f6;color:#fff}.greenBtn{background:#22c55e;color:#fff}
+.inactiveBtn{background:#64748b;color:#fff}.activeBtn{background:#22c55e;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #334155;padding:8px;text-align:center}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0f172a;padding:10px;border-radius:10px;margin:6px 0;flex-wrap:wrap;border:1px solid #334155}
+.chip.inactive{opacity:.75;border-color:#64748b}
+.box{background:#0f172a;padding:12px;border-radius:12px;margin:8px 0;border:1px solid #334155}
+.rate{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #334155;padding:7px 0;flex-wrap:wrap}
+.badge{background:#facc15;color:#000;padding:2px 7px;border-radius:6px;font-size:12px;font-weight:bold}
+.green{color:#22c55e}.red{color:#ef4444}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.itemRow{background:#0f172a;padding:12px;border-radius:12px;margin:8px 0;border:1px solid #334155}
+#dbStatus{font-size:12px;color:#22c55e;margin:8px 0}#loginErr{color:#ef4444;min-height:20px}
+@media(max-width:700px){
+#side{width:230px;left:-240px;box-shadow:4px 0 20px rgba(0,0,0,.6)}
+#side.open{left:0}
+#side h2{font-size:17px}#side button{font-size:15px;padding:12px}
+#main{margin-left:0;width:100%;padding:10px}
+#topbar{display:flex;align-items:center;gap:12px;background:#111827;padding:10px 12px;border-radius:12px;margin-bottom:12px;border:2px solid #facc15}
+#topbar button{background:#facc15;color:#000;border:0;border-radius:8px;font-size:20px;padding:6px 12px;cursor:pointer;font-weight:bold}
+#topbar b{color:#facc15;font-size:17px}
+.row2{grid-template-columns:1fr}
+}
+</style></head><body>
+
+<div id="login"><div class="loginBox">
+<h1>SRT COMMODITIES</h1><p>Admin Login</p>
+<input id="loginUser" placeholder="User" autocomplete="username">
+<input id="loginPass" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin()">
+<p id="loginErr"></p>
+<button class="btn" onclick="doLogin()">Login</button>
+</div></div>
+
+<div id="app">
+<div id="side"><h2>SRT COMMODITIES</h2><div id="dbStatus">Connecting...</div><div id="who" style="font-size:13px;color:#facc15;margin:6px 0"></div><div id="menu"></div>
+<button onclick="doLogout()" style="color:#ef4444;font-weight:bold">Logout</button></div>
+<div id="main">
+<div id="topbar"><button onclick="document.getElementById('side').classList.toggle('open')">&#9776;</button><b>SRT COMMODITIES</b></div>
+<section id="sec-dashboard"><h2>Dashboard</h2><div class="grid" id="stats"></div></section>
+
+<section id="sec-trades" style="display:none"><div class="card"><h3 id="tradeTitle">Trades</h3>
+<select id="tAdmin"></select><select id="tClient" onchange="autoAll()"></select>
+<select id="tVendor" onchange="autoAll()"></select>
+<div id="itemRows"></div><button class="btn greenBtn" onclick="addRow()">+ Item</button>
+<input id="tSettlement" type="number" placeholder="Settlement" oninput="total()">
+<p id="multiTotal"></p><button class="btn" onclick="saveTrade()">Save</button>
+<button class="btn" id="cancelTrade" style="display:none;background:#94a3b8" onclick="cancelEdit()">Cancel</button></div>
+<div class="card"><h3>Report</h3><div class="row2">
+<select id="fAdmin" onchange="render()"></select><select id="fVendor" onchange="render()"></select>
+<select id="fClient" onchange="render()"></select><select id="fItem" onchange="render()"></select></div>
+<label><input type="checkbox" id="hideComm" style="width:auto" onchange="toggleHide()"> Hide Commission</label>
+<div style="overflow:auto"><table><thead><tr><th>ID</th><th>Admin</th><th>Client</th><th>Vendor</th><th>Item</th><th>Qty</th><th>P&L</th><th>Brokerage</th><th class="commCol">Commission</th><th>Settlement</th><th>Net</th><th>Action</th></tr></thead><tbody id="tradeList"></tbody></table></div>
+<button class="btn pdf" onclick="printPDF('Report',filtered(),false)">PDF</button></div></section>
+
+<section id="sec-clients" style="display:none"><div class="card"><h3>Clients</h3>
+<input id="cName" placeholder="Name"><input id="cIds" placeholder="ID">
+<input id="cRemark" placeholder="Remark">
+<h4>Brokerage / Lot</h4><div id="brkBoxes"></div>
+<button class="btn" onclick="saveClient()">Save</button>
+<button class="btn" id="cancelClient" style="display:none;background:#94a3b8" onclick="clearClient()">Cancel</button>
+<input id="sClient" class="search" placeholder="Search ID / Name" oninput="renderLists()">
+<div id="clientList"></div></div></section>
+
+<section id="sec-vendors" style="display:none"><div class="card"><h3>Vendors</h3>
+<input id="vName" placeholder="Name"><button class="btn" onclick="saveVendor()">Save</button>
+<button class="btn" id="cancelVendor" style="display:none;background:#94a3b8" onclick="clearVendor()">Cancel</button>
+<input id="sVendor" class="search" placeholder="Search Name" oninput="renderLists()">
+<div id="vendorList"></div></section>
+
+<section id="sec-admins" style="display:none"><div class="card"><h3>Business Admins</h3>
+<input id="aName" placeholder="Name"><button class="btn" onclick="saveAdmin()">Save</button>
+<button class="btn" id="cancelAdmin" style="display:none;background:#94a3b8" onclick="clearAdmin()">Cancel</button>
+<input id="sAdmin" class="search" placeholder="Search Name" oninput="renderLists()">
+<div id="adminList"></div></section>
+
+<section id="sec-items" style="display:none"><div class="card"><h3>Items / Commodities</h3>
+<input id="iName" placeholder="Name"><button class="btn" onclick="saveItem()">Save</button>
+<button class="btn" id="cancelItem" style="display:none;background:#94a3b8" onclick="clearItem()">Cancel</button>
+<input id="sItem" class="search" placeholder="Search Name" oninput="renderLists()">
+<div id="itemList"></div></section>
+
+<section id="sec-brokerage" style="display:none"><div class="card"><h3>Brokerage Settings</h3>
+<select id="bClient"></select><select id="bItem"></select><input id="bAmt" type="number" placeholder="Brokerage / Lot">
+<button class="btn" onclick="saveBrk()">Save</button>
+<input id="sBrk" class="search" placeholder="Search ID / Name / Item" oninput="renderLists()">
+<div id="brkList"></div></div></section>
+
+<section id="sec-commission" style="display:none"><div class="card"><h3>Commission Settings</h3>
+<select id="cmVendor"></select><select id="cmClient"></select><select id="cmItem"></select>
+<input id="cmAmt" type="number" placeholder="Commission / Lot">
+<button class="btn" onclick="saveComm()">Save</button>
+<input id="sComm" class="search" placeholder="Search ID / Name / Vendor / Item" oninput="renderLists()">
+<div id="commList"></div></section>
+
+<section id="sec-accounts" style="display:none"><div class="card"><h3>Accounts</h3>
+<select id="accType" onchange="render()"><option value="admin">Admin</option><option value="vendor">Vendor</option><option value="client">Client</option></select>
+<select id="accName" onchange="render()"></select><div id="accSummary"></div>
+<div style="overflow:auto"><table><thead><tr><th>ID</th><th>Admin</th><th>Client</th><th>Vendor</th><th>Item</th><th>Qty</th><th>P&L</th><th>Brokerage</th><th class="commCol">Commission</th><th>Settlement</th><th>Net</th></tr></thead><tbody id="accList"></tbody></table></div>
+<button class="btn pdf" onclick="accPDF()">PDF</button></div></section>
+
+<section id="sec-payments" style="display:none"><div class="card"><h3>Payments</h3>
+<select id="pClient"></select><input id="pAmt" type="number" placeholder="Amount"><input id="pNote" placeholder="Note">
+<button class="btn" onclick="savePayment()">Save</button>
+<button class="btn" id="cancelPay" style="display:none;background:#94a3b8" onclick="clearPay()">Cancel</button>
+<div id="payList"></div></div></section>
+
+<section id="sec-history" style="display:none"><div class="card"><h3>History</h3><div id="historyList"></div><div id="historyDetail"></div></div></section>
+
+<section id="sec-backup" style="display:none"><div class="card"><h3>Backup</h3>
+<button class="btn" style="background:#f97316;color:#fff" onclick="archiveNow()">Archive</button>
+<button class="btn greenBtn" onclick="exportData()">Export</button>
+<button class="btn pdf" onclick="document.getElementById('imp').click()">Import</button>
+<input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)">
+<button class="btn" style="background:#f97316;color:#fff" onclick="resetTrades()">Reset Trades</button></div></section>
+</div></div>
+
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBkFzZHJ101zWncibcNJNMDaXCLpL0UlU0",authDomain:"srt-commodities.firebaseapp.com",projectId:"srt-commodities",storageBucket:"srt-commodities.firebasestorage.app",messagingSenderId:"365682192699",appId:"1:365682192699:web:b9e3ab0ec7837add59c71e"});
+const auth=firebase.auth(),db=firebase.firestore(),docRef=db.collection("srt").doc("main");
+let S={admins:[],clients:[],vendors:[],items:["Copper","Crude Oil","Zinc","Natural Gas","Gold","Mgold","Silver","Msilver"],trades:[],brk:[],comm:[],payments:[],history:[],hideComm:false};
+let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="";
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/'/g,"\\'");
+function doLogin(){
+ let u=$("loginUser").value.trim().toLowerCase(),p=$("loginPass").value;
+ if(!u||!p){$("loginErr").innerText="User / Password";return}
+ if(!u.includes("@"))u=u+"@srt.local";
+ $("loginErr").innerText="Checking...";
+ auth.signInWithEmailAndPassword(u,p).catch(e=>{$("loginErr").innerText="Wrong User / Password"});
+}
+function doLogout(){auth.signOut()}
+auth.onAuthStateChanged(user=>{
+ if(user){
+  $("login").style.display="none";$("app").style.display="flex";
+  $("who").innerText=user.email.replace("@srt.local","");
+  if(!started){started=true;startDB()}
+ }else{
+  $("login").style.display="flex";$("app").style.display="none";$("loginPass").value="";
+ }
+});
+function startDB(){
+ if(unsub)unsub();
+ unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}loaded=true;migrate();$("dbStatus").innerText="Database Connected";$("dbStatus").style.color="#22c55e";render();checkSunday()},
+ e=>{$("dbStatus").innerText="Connecting...";$("dbStatus").style.color="#facc15";setTimeout(startDB,1500)});
+}
+function keyOf(c){return c&&c.ids&&c.ids.length?String(sortIds(c.ids)[0]):""}
+function clientByKey(k){return S.clients.find(c=>keyOf(c)==String(k))}
+function isActive(c){return c.active!==false}
+function migrate(){
+ S.clients.forEach(c=>{if(c.active===undefined)c.active=true});
+ let first={};sortedClients().forEach(c=>{if(!first[c.name])first[c.name]=keyOf(c)});
+ S.brk.forEach(x=>{if(!x.clientKey)x.clientKey=first[x.client]||""});
+ S.comm.forEach(x=>{if(x.client&&!x.clientKey)x.clientKey=first[x.client]||""});
+ S.trades.forEach(t=>{if(!t.clientKey)t.clientKey=first[t.c]||"";if(t.settlement===undefined)t.settlement=0});
+ S.payments.forEach(p=>{if(!p.clientKey)p.clientKey=first[p.client]||""});
+}
+const menus=[["dashboard","Dashboard"],["trades","Trades"],["clients","Clients"],["vendors","Vendors"],["admins","Business Admins"],["items","Items / Commodities"],["brokerage","Brokerage Settings"],["commission","Commission Settings"],["accounts","Accounts"],["payments","Payments"],["history","History"],["backup","Backup"]];
+$("menu").innerHTML=menus.map((m,i)=>`<button id="m-${m[0]}" class="${i==0?'on':''}" onclick="show('${m[0]}')">${m[1]}</button>`).join("");
+function show(n){menus.forEach(m=>{$("sec-"+m[0]).style.display=m[0]==n?"block":"none";$("m-"+m[0]).classList.toggle("on",m[0]==n)});$("side").classList.remove("open");render();window.scrollTo(0,0)}
+function save(){localStorage.setItem("srtNew",JSON.stringify(S));render();if(loaded)docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>alert("Database Error"))}
+try{let l=JSON.parse(localStorage.getItem("srtNew")||"null");if(l)S={...S,...l}}catch(e){}
+function stl(t){return parseFloat(t.settlement)||0}
+function net(t){return (S.hideComm?t.pnl-t.brk:t.pnl-t.brk-t.comm)+stl(t)}
+function clientNet(t){return t.pnl-t.brk+stl(t)}
+function sortIds(a){return[...a].sort((x,y)=>(parseFloat(x)||999999)-(parseFloat(y)||999999))}
+function sortedClients(){return[...S.clients].sort((a,b)=>((parseFloat(sortIds(a.ids||[])[0])||999999)-(parseFloat(sortIds(b.ids||[])[0])||999999)))}
+function label(c){return c.name+" ("+sortIds(c.ids||[]).join(", ")+")"}
+function opts(list,first,val){return `<option value="">${first}</option>`+list.map(x=>`<option ${x==val?"selected":""}>${x}</option>`).join("")}
+function clientOpts(first){return `<option value="">${first}</option>`+sortedClients().map(c=>`<option value="${keyOf(c)}">${label(c)}${isActive(c)?"":" - Inactive"}</option>`).join("")}
+function keep(id,html){let v=$(id).value;if($(id).innerHTML!=html)$(id).innerHTML=html;if([...$(id).options].some(o=>o.value==v))$(id).value=v}
+function has(txt,q){return !q||String(txt).toLowerCase().includes(q.toLowerCase())}
+function badges(c){let h="";sortIds(c.ids||[]).forEach(id=>{h+=`<span class="badge">ID: ${id}</span> `});return h}
+function refreshItemRows(){
+ let sig=S.items.join("|");if(sig==itemsSig)return;itemsSig=sig;
+ document.querySelectorAll(".itemRow .it").forEach(sel=>{let v=sel.value;let list=v&&!S.items.includes(v)?[v,...S.items]:S.items;sel.innerHTML=opts(list,"Item",v);sel.value=v});
+}
+function render(){
+ let tp=S.trades.reduce((s,t)=>s+t.pnl,0),tb=S.trades.reduce((s,t)=>s+t.brk,0),tc=S.trades.reduce((s,t)=>s+t.comm,0),ts=S.trades.reduce((s,t)=>s+stl(t),0),tq=S.trades.reduce((s,t)=>s+(parseFloat(t.qty)||0),0);
+ let cards=[["Total Trades",S.trades.length],["Clients",S.clients.length],["Active Clients",S.clients.filter(isActive).length],["Vendors",S.vendors.length],["Commodities",S.items.length],["Total Quantity",tq],["P&L","₹"+tp.toFixed(0)],["Brokerage","₹"+tb.toFixed(0)],["Commission",S.hideComm?"Hidden":"₹"+tc.toFixed(0)],["Settlement","₹"+ts.toFixed(0)],["Net","₹"+((S.hideComm?tp-tb:tp-tb-tc)+ts).toFixed(0)]];
+ $("stats").innerHTML=cards.map(c=>`<div class="stat"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
+ keep("tAdmin",opts(S.admins,"Admin"));keep("tVendor",opts(S.vendors,"Vendor"));
+ keep("tClient",`<option value="Self">Self</option>`+sortedClients().map(c=>`<option value="${keyOf(c)}">${label(c)}${isActive(c)?"":" - Inactive"}</option>`).join(""));
+ keep("fAdmin",`<option value="All">All Admins</option>`+S.admins.map(x=>`<option>${x}</option>`).join(""));
+ keep("fVendor",`<option value="All">All Vendors</option>`+S.vendors.map(x=>`<option>${x}</option>`).join(""));
+ keep("fClient",`<option value="All">All Clients</option><option value="Self">Self</option>`+sortedClients().map(c=>`<option value="${keyOf(c)}">${label(c)}${isActive(c)?"":" - Inactive"}</option>`).join(""));
+ keep("fItem",`<option value="All">All Items</option>`+S.items.map(x=>`<option>${x}</option>`).join(""));
+ $("hideComm").checked=!!S.hideComm;
+ document.querySelectorAll(".commCol").forEach(e=>e.style.display=S.hideComm?"none":"");
+ $("tradeList").innerHTML=filtered().map(t=>row(t,true)).join("")||`<tr><td colspan="12">No Data</td></tr>`;
+ refreshItemRows();renderBrkBoxes();renderLists();renderAccounts();renderHistory();
+}
+function row(t,action){let n=net(t);return `<tr><td><span class="badge">ID: ${t.clientId||"-"}</span></td><td>${t.admin||"-"}</td><td>${t.c}</td><td>${t.v||"-"}</td><td>${t.item}</td><td>${t.qty||"-"}</td><td class="${t.pnl>=0?'green':'red'}">₹${t.pnl.toFixed(0)}</td><td>₹${t.brk.toFixed(0)}</td><td class="commCol" style="display:${S.hideComm?'none':''}">₹${t.comm.toFixed(0)}</td><td>₹${stl(t).toFixed(0)}</td><td class="${n>=0?'green':'red'}">₹${n.toFixed(0)}</td>${action?`<td><button class="small edit" onclick="editT(${t.id})">Edit</button><button class="small del" onclick="delT(${t.id})">Delete</button></td>`:""}</tr>`}
+function filtered(){let l=S.trades;if($("fAdmin").value!="All")l=l.filter(t=>t.admin==$("fAdmin").value);if($("fVendor").value!="All")l=l.filter(t=>t.v==$("fVendor").value);if($("fClient").value=="Self")l=l.filter(t=>t.c=="Self");else if($("fClient").value!="All")l=l.filter(t=>String(t.clientKey)==$("fClient").value);if($("fItem").value!="All")l=l.filter(t=>t.item==$("fItem").value);return[...l].sort((a,b)=>(parseFloat(a.clientId)||999999)-(parseFloat(b.clientId)||999999))}
+function rateRow(x,i,fn,arr){
+ let h=`<div class="rate"><span>${x.item} - ₹${x.amt} / Lot</span><span>`;
+ h+=`<button class="small edit" onclick="${fn}(${i})">Edit</button>`;
+ h+=`<button class="small del" onclick="S.${arr}.splice(${i},1);save()">Delete</button></span></div>`;
+ return h;
+}
+function renderLists(){
+ let qc=$("sClient").value.trim(),qv=$("sVendor").value.trim(),qa=$("sAdmin").value.trim(),qi=$("sItem").value.trim(),qb=$("sBrk").value.trim(),qm=$("sComm").value.trim();
+ let h="";
+ sortedClients().forEach(c=>{
+  if(!has(c.name+" "+(c.ids||[]).join(" ")+" "+(c.remark||""),qc))return;
+  let i=S.clients.indexOf(c),rates="",active=isActive(c);
+  S.brk.forEach(x=>{if(String(x.clientKey)==keyOf(c))rates+=x.item+" ₹"+x.amt+" | "});
+  h+=`<div class="chip ${active?"":"inactive"}"><span>${badges(c)} ${c.name} <b class="${active?"green":"red"}">${active?"🟢 Active":"🔴 Inactive"}</b>${c.remark?`<br><small style="color:#facc15">Remark: ${c.remark}</small>`:""}<br><small>${rates}</small></span><span>`;
+  h+=`<button class="small ${active?"inactiveBtn":"activeBtn"}" onclick="toggleActive(${i})">${active?"Deactivate":"Activate"}</button>`;
+  h+=`<button class="small pdf" onclick="clientPDF('${keyOf(c)}')">PDF</button>`;
+  h+=`<button class="small edit" onclick="editC(${i})">Edit</button>`;
+  h+=`<button class="small del" onclick="delC(${i})">Delete</button></span></div>`;
+ });
+ $("clientList").innerHTML=h||"No Data";
+ h="";
+ S.vendors.forEach((v,i)=>{if(has(v,qv))h+=`<div class="chip"><span>${v}</span><span><button class="small pdf" onclick="personPDF('vendor','${esc(v)}')">PDF</button><button class="small edit" onclick="editV(${i})">Edit</button><button class="small del" onclick="delV(${i})">Delete</button></span></div>`});
+ $("vendorList").innerHTML=h||"No Data";
+ h="";
+ S.admins.forEach((v,i)=>{if(has(v,qa))h+=`<div class="chip"><span>${v}</span><span><button class="small pdf" onclick="personPDF('admin','${esc(v)}')">PDF</button><button class="small edit" onclick="editA(${i})">Edit</button><button class="small del" onclick="delA(${i})">Delete</button></span></div>`});
+ $("adminList").innerHTML=h||"No Data";
+ h="";
+ S.items.forEach((v,i)=>{if(has(v,qi))h+=`<div class="chip"><span>${v}</span><span><button class="small edit" onclick="editI(${i})">Edit</button><button class="small del" onclick="delI(${i})">Delete</button></span></div>`});
+ $("itemList").innerHTML=h||"No Data";
+ keep("bClient",clientOpts("Client"));keep("bItem",opts(S.items,"Item"));
+ keep("cmVendor",opts(S.vendors,"Vendor"));keep("cmClient",`<option value="">All Clients</option>`+sortedClients().map(c=>`<option value="${keyOf(c)}">${label(c)}${isActive(c)?"":" - Inactive"}</option>`).join(""));keep("cmItem",opts(S.items,"Item"));
+ keep("pClient",clientOpts("Client"));
+ let bg={};S.brk.forEach((x,i)=>{let k=String(x.clientKey||x.client);if(!bg[k])bg[k]=[];bg[k].push({x:x,i:i})});
+ h="";
+ Object.keys(bg).forEach(k=>{
+  let c=clientByKey(k),name=c?label(c):bg[k][0].x.client,txt=name;
+  bg[k].forEach(o=>{txt+=" "+o.x.item});
+  if(!has(txt,qb))return;
+  h+=`<div class="box"><b>${c?badges(c)+c.name:name}</b>`;
+  bg[k].forEach(o=>{h+=rateRow(o.x,o.i,"editBrk","brk")});
+  h+=`</div>`;
+ });
+ $("brkList").innerHTML=h||"No Data";
+ let cg={};S.comm.forEach((x,i)=>{let k=x.vendor+"|"+(x.clientKey||"");if(!cg[k])cg[k]=[];cg[k].push({x:x,i:i})});
+ h="";
+ Object.keys(cg).forEach(k=>{
+  let x0=cg[k][0].x,c=x0.clientKey?clientByKey(x0.clientKey):null;
+  let cname=c?label(c):"All Clients",txt=x0.vendor+" "+cname;
+  cg[k].forEach(o=>{txt+=" "+o.x.item});
+  if(!has(txt,qm))return;
+  h+=`<div class="box"><b>${x0.vendor}</b><br><span>${c?badges(c)+c.name:"All Clients"}</span>`;
+  cg[k].forEach(o=>{h+=rateRow(o.x,o.i,"editComm","comm")});
+  h+=`</div>`;
+ });
+ $("commList").innerHTML=h||"No Data";
+ h="";
+ S.payments.forEach((p,i)=>{
+  let c=clientByKey(p.clientKey);
+  h+=`<div class="chip"><span>${c?label(c):p.client} - ₹${p.amt} ${p.note||""}</span><span>`;
+  h+=`<button class="small edit" onclick="editP(${i})">Edit</button>`;
+  h+=`<button class="small del" onclick="S.payments.splice(${i},1);save()">Delete</button></span></div>`;
+ });
+ $("payList").innerHTML=h||"No Data";
+}
+function toggleActive(i){S.clients[i].active=!isActive(S.clients[i]);save()}
+function renderBrkBoxes(force){
+ let sig=S.items.join("|")+"#"+editClient;
+ if(!force&&sig==brkSig)return;brkSig=sig;
+ let old={};document.querySelectorAll(".brkBox").forEach(x=>old[x.dataset.item]=x.value);
+ let k=editClient>=0?keyOf(S.clients[editClient]):"";
+ let h="";
+ S.items.forEach(it=>{
+  let f=S.brk.find(x=>String(x.clientKey)==k&&x.item==it);
+  let v=old[it]!==undefined&&old[it]!==""?old[it]:(f?f.amt:"");
+  h+=`<label>${it}</label><input class="brkBox" data-item="${it}" type="number" placeholder="${it} Brokerage / Lot" value="${v}">`;
+ });
+ $("brkBoxes").innerHTML=h;
+}
+function saveClient(){
+ let name=$("cName").value.trim(),remark=$("cRemark").value.trim(),ids=sortIds([...new Set($("cIds").value.split(",").map(x=>x.trim()).filter(Boolean))]);
+ if(!name||!ids.length)return alert("Name / ID");
+ let dup=S.clients.find((c,i)=>i!=editClient&&(c.ids||[]).some(id=>ids.includes(String(id))));
+ if(dup)return alert("ID Already Used: "+label(dup));
+ let old=editClient>=0?S.clients[editClient]:null,oldKey=old?keyOf(old):null,newKey=String(ids[0]);
+ let active=old?isActive(old):true;
+ if(editClient>=0)S.clients[editClient]={name,ids,remark,active};else S.clients.push({name,ids,remark,active});
+ if(old){
+  S.trades.forEach(t=>{if(String(t.clientKey)==oldKey){t.c=name;t.clientKey=newKey;t.clientId=newKey}});
+  S.comm.forEach(x=>{if(String(x.clientKey)==oldKey){x.client=name;x.clientKey=newKey}});
+  S.payments.forEach(p=>{if(String(p.clientKey)==oldKey){p.client=name;p.clientKey=newKey}});
+ }
+ S.brk=S.brk.filter(x=>String(x.clientKey)!=(oldKey||newKey));
+ document.querySelectorAll(".brkBox").forEach(x=>{if(x.value!=="")S.brk.push({client:name,clientKey:newKey,item:x.dataset.item,amt:parseFloat(x.value)||0})});
+ clearClient();save();alert("Saved");
+}
+function editC(i){editClient=i;$("cName").value=S.clients[i].name;$("cIds").value=sortIds(S.clients[i].ids||[]).join(",");$("cRemark").value=S.clients[i].remark||"";$("cancelClient").style.display="block";document.querySelectorAll(".brkBox").forEach(x=>x.value="");renderBrkBoxes(true);show("clients");window.scrollTo(0,0)}
+function clearClient(){editClient=-1;$("cName").value="";$("cIds").value="";$("cRemark").value="";$("cancelClient").style.display="none";document.querySelectorAll(".brkBox").forEach(x=>x.value="");renderBrkBoxes(true)}
+function delC(i){if(confirm("Delete?")){let k=keyOf(S.clients[i]);S.clients.splice(i,1);S.brk=S.brk.filter(x=>String(x.clientKey)!=k);save()}}
+function saveVendor(){let n=$("vName").value.trim();if(!n)return alert("Name");let old=editVendor>=0?S.vendors[editVendor]:null;if(editVendor>=0)S.vendors[editVendor]=n;else S.vendors.push(n);if(old&&old!=n){S.trades.forEach(t=>{if(t.v==old)t.v=n});S.comm.forEach(x=>{if(x.vendor==old)x.vendor=n})}clearVendor();save()}
+function editV(i){editVendor=i;$("vName").value=S.vendors[i];$("cancelVendor").style.display="block"}
+function clearVendor(){editVendor=-1;$("vName").value="";$("cancelVendor").style.display="none"}
+function delV(i){if(confirm("Delete?")){S.vendors.splice(i,1);save()}}
+function saveAdmin(){let n=$("aName").value.trim();if(!n)return alert("Name");let old=editAdmin>=0?S.admins[editAdmin]:null;if(editAdmin>=0)S.admins[editAdmin]=n;else S.admins.push(n);if(old&&old!=n)S.trades.forEach(t=>{if(t.admin==old)t.admin=n});clearAdmin();save()}
+function editA(i){editAdmin=i;$("aName").value=S.admins[i];$("cancelAdmin").style.display="block"}
+function clearAdmin(){editAdmin=-1;$("aName").value="";$("cancelAdmin").style.display="none"}
+function delA(i){if(confirm("Delete?")){S.admins.splice(i,1);save()}}
+function saveItem(){let n=$("iName").value.trim();if(!n)return alert("Name");if(S.items.some((x,i)=>i!=editItem&&x.toLowerCase()==n.toLowerCase()))return alert("Already Added");let old=editItem>=0?S.items[editItem]:null;if(editItem>=0)S.items[editItem]=n;else S.items.push(n);if(old&&old!=n){S.trades.forEach(t=>{if(t.item==old)t.item=n});S.brk.forEach(x=>{if(x.item==old)x.item=n});S.comm.forEach(x=>{if(x.item==old)x.item=n})}clearItem();save()}
+function editI(i){editItem=i;$("iName").value=S.items[i];$("cancelItem").style.display="block"}
+function clearItem(){editItem=-1;$("iName").value="";$("cancelItem").style.display="none"}
+function delI(i){if(confirm("Delete?")){S.items.splice(i,1);save()}}
+function saveBrk(){let k=$("bClient").value,it=$("bItem").value,amt=parseFloat($("bAmt").value);if(!k||!it||isNaN(amt))return alert("Client / Item / Brokerage");let c=clientByKey(k);let f=S.brk.find(x=>String(x.clientKey)==k&&x.item==it);if(f){f.amt=amt;f.client=c.name}else S.brk.push({client:c.name,clientKey:k,item:it,amt});$("bAmt").value="";save();autoAll()}
+function editBrk(i){$("bClient").value=S.brk[i].clientKey;$("bItem").value=S.brk[i].item;$("bAmt").value=S.brk[i].amt;window.scrollTo(0,0)}
+function saveComm(){let v=$("cmVendor").value,k=$("cmClient").value,it=$("cmItem").value,amt=parseFloat($("cmAmt").value);if(!v||!it||isNaN(amt))return alert("Vendor / Item / Commission");let c=k?clientByKey(k):null;let f=S.comm.find(x=>x.vendor==v&&x.item==it&&String(x.clientKey||"")==k);if(f){f.amt=amt;f.client=c?c.name:""}else S.comm.push({vendor:v,client:c?c.name:"",clientKey:k,item:it,amt});$("cmAmt").value="";save();autoAll()}
+function editComm(i){$("cmVendor").value=S.comm[i].vendor;$("cmClient").value=S.comm[i].clientKey||"";$("cmItem").value=S.comm[i].item;$("cmAmt").value=S.comm[i].amt;window.scrollTo(0,0)}
+function savePayment(){let k=$("pClient").value,amt=parseFloat($("pAmt").value);if(!k||isNaN(amt))return alert("Client / Amount");let c=clientByKey(k);let o={client:c.name,clientKey:k,amt,note:$("pNote").value};if(editPay>=0)S.payments[editPay]=o;else S.payments.unshift(o);clearPay();save()}
+function editP(i){editPay=i;$("pClient").value=S.payments[i].clientKey;$("pAmt").value=S.payments[i].amt;$("pNote").value=S.payments[i].note||"";$("cancelPay").style.display="block"}
+function clearPay(){editPay=-1;$("pAmt").value="";$("pNote").value="";$("cancelPay").style.display="none"}
+function brkPer(k,it){let f=S.brk.find(x=>String(x.clientKey)==String(k)&&x.item==it);return f?f.amt:null}
+function commPer(v,it,k){let f=S.comm.find(x=>x.vendor==v&&x.item==it&&String(x.clientKey||"")==String(k))||S.comm.find(x=>x.vendor==v&&x.item==it&&!x.clientKey);return f?f.amt:null}
+function addRow(p){
+ let d=document.createElement("div");d.className="itemRow";
+ let list=p&&p.item&&!S.items.includes(p.item)?[p.item,...S.items]:S.items;
+ let h=`<button class="small del" style="float:right" onclick="this.parentElement.remove();total()">Delete</button>`;
+ h+=`<select class="it" onchange="autoRow(this.parentElement)">`+opts(list,"Item",p?p.item:"")+`</select>`;
+ h+=`<input class="qty" type="number" placeholder="Qty / Lot" value="${p?p.qty||"":""}" oninput="autoRow(this.parentElement)">`;
+ h+=`<input class="pnl" type="number" placeholder="P&L" value="${p?p.pnl:""}" oninput="total()">`;
+ h+=`<input class="brk" type="number" placeholder="Brokerage" value="${p?p.brk:""}" oninput="total()">`;
+ h+=`<input class="comm" type="number" placeholder="Commission" value="${p?p.comm:""}" oninput="total()">`;
+ d.innerHTML=h;$("itemRows").appendChild(d);itemsSig=S.items.join("|");
+ if(!p)autoRow(d);total();
+}
+function autoRow(r){let it=r.querySelector(".it").value,q=parseFloat(r.querySelector(".qty").value)||0;if(!it)return;let b=brkPer($("tClient").value,it),c=commPer($("tVendor").value,it,$("tClient").value);r.querySelector(".brk").value=b==null?"":(q>0?b*q:b);r.querySelector(".comm").value=c==null?"":(q>0?c*q:c);total()}
+function autoAll(){document.querySelectorAll(".itemRow").forEach(autoRow)}
+function total(){let p=0,b=0,c=0;document.querySelectorAll(".itemRow").forEach(r=>{p+=parseFloat(r.querySelector(".pnl").value)||0;b+=parseFloat(r.querySelector(".brk").value)||0;c+=parseFloat(r.querySelector(".comm").value)||0});let s=parseFloat($("tSettlement").value)||0;$("multiTotal").innerText=`P&L ₹${p.toFixed(0)} | Brokerage ₹${b.toFixed(0)} | Commission ₹${c.toFixed(0)} | Settlement ₹${s.toFixed(0)} | Net ₹${((S.hideComm?p-b:p-b-c)+s).toFixed(0)}`}
+function resetRows(){$("itemRows").innerHTML="";$("tSettlement").value="";addRow()}
+function saveTrade(){
+ let admin=$("tAdmin").value||"-",k=$("tClient").value,v=$("tVendor").value||"-";
+ let cl=clientByKey(k),c=cl?cl.name:"Self",cid=cl?keyOf(cl):"";
+ let settlement=parseFloat($("tSettlement").value)||0;
+ let rows=[...document.querySelectorAll(".itemRow")].map(r=>({item:r.querySelector(".it").value,qty:r.querySelector(".qty").value,pnl:parseFloat(r.querySelector(".pnl").value)||0,brk:parseFloat(r.querySelector(".brk").value)||0,comm:parseFloat(r.querySelector(".comm").value)||0})).filter(x=>x.item);
+ if(!rows.length)return alert("Item");
+ if(editTrade){let t=S.trades.find(x=>x.id==editTrade);Object.assign(t,{admin,c,clientKey:cl?k:"",clientId:cid,v,settlement,...rows[0]});cancelEdit()}
+ else rows.forEach((r,i)=>S.trades.push({id:Date.now()+Math.random()*100000,admin,c,clientKey:cl?k:"",clientId:cid,v,settlement:i==0?settlement:0,...r}));
+ resetRows();save();alert("Saved");
+}
+function editT(id){let t=S.trades.find(x=>x.id==id);editTrade=id;show("trades");$("tAdmin").value=t.admin=="-"?"":t.admin;$("tClient").value=t.clientKey||"Self";$("tVendor").value=t.v=="-"?"":t.v;$("tSettlement").value=stl(t)||"";$("itemRows").innerHTML="";addRow(t);$("tradeTitle").innerText="Edit Trade";$("cancelTrade").style.display="block"}
+function cancelEdit(){editTrade=null;$("tradeTitle").innerText="Trades";$("cancelTrade").style.display="none";resetRows()}
+function delT(id){if(confirm("Delete?")){S.trades=S.trades.filter(x=>x.id!=id);save()}}
+function toggleHide(){S.hideComm=$("hideComm").checked;save()}
+function accTrades(){let ty=$("accType").value,n=$("accName").value;if(!n)return[];return S.trades.filter(t=>ty=="admin"?t.admin==n:ty=="vendor"?t.v==n:String(t.clientKey)==n)}
+function renderAccounts(){
+ let ty=$("accType").value;
+ if(ty=="client")keep("accName",clientOpts("Name"));
+ else keep("accName",opts(ty=="admin"?S.admins:S.vendors,"Name"));
+ let l=accTrades();
+ let p=l.reduce((s,t)=>s+t.pnl,0),b=l.reduce((s,t)=>s+t.brk,0),c=l.reduce((s,t)=>s+t.comm,0),st=l.reduce((s,t)=>s+stl(t),0),n=(ty=="client"?p-b:(S.hideComm?p-b:p-b-c))+st;
+ $("accSummary").innerHTML=`<div class="grid"><div class="stat"><small>Trades</small><b>${l.length}</b></div><div class="stat"><small>P&L</small><b>₹${p.toFixed(0)}</b></div><div class="stat"><small>Brokerage</small><b>₹${b.toFixed(0)}</b></div><div class="stat"><small>Commission</small><b>${S.hideComm?"Hidden":"₹"+c.toFixed(0)}</b></div><div class="stat"><small>Settlement</small><b>₹${st.toFixed(0)}</b></div><div class="stat"><small>Net</small><b>₹${n.toFixed(0)}</b></div></div>`;
+ $("accList").innerHTML=l.map(t=>row(t,false)).join("")||`<tr><td colspan="11">No Data</td></tr>`;
+}
+function printPDF(title,list,isClient){
+ if(!list.length)return alert("No Data");
+ let p=list.reduce((s,t)=>s+t.pnl,0),b=list.reduce((s,t)=>s+t.brk,0),c=list.reduce((s,t)=>s+t.comm,0),st=list.reduce((s,t)=>s+stl(t),0),n=(isClient?p-b:(S.hideComm?p-b:p-b-c))+st;
+ let rows="";
+ list.forEach(t=>{
+  if(isClient)rows+=`<tr><td>${t.item}</td><td>${t.qty||"-"}</td><td>₹${t.pnl.toFixed(0)}</td><td>₹${t.brk.toFixed(0)}</td><td>₹${stl(t).toFixed(0)}</td><td>₹${clientNet(t).toFixed(0)}</td></tr>`;
+  else{
+   rows+=`<tr><td>${t.clientId||"-"}</td><td>${t.admin}</td><td>${t.c}</td><td>${t.v}</td><td>${t.item}</td><td>${t.qty||"-"}</td><td>₹${t.pnl.toFixed(0)}</td><td>₹${t.brk.toFixed(0)}</td>`;
+   if(!S.hideComm)rows+=`<td>₹${t.comm.toFixed(0)}</td>`;
+   rows+=`<td>₹${stl(t).toFixed(0)}</td><td>₹${net(t).toFixed(0)}</td></tr>`;
+  }
+ });
+ let head=isClient?`<tr><th>Item</th><th>Qty</th><th>P&L</th><th>Brokerage</th><th>Settlement</th><th>Net</th></tr>`:`<tr><th>ID</th><th>Admin</th><th>Client</th><th>Vendor</th><th>Item</th><th>Qty</th><th>P&L</th><th>Brokerage</th>${S.hideComm?"":"<th>Commission</th>"}<th>Settlement</th><th>Net</th></tr>`;
+ let box=`<div>P&L<br><b>₹${p.toFixed(0)}</b></div><div>Brokerage<br><b>₹${b.toFixed(0)}</b></div>`;
+ if(!isClient&&!S.hideComm)box+=`<div>Commission<br><b>₹${c.toFixed(0)}</b></div>`;
+ box+=`<div>Settlement<br><b>₹${st.toFixed(0)}</b></div><div>Net<br><b>₹${n.toFixed(0)}</b></div>`;
+ let w=window.open("","_blank");
+ let html=`<html><head><title>${title}</title><style>body{font-family:Arial;padding:20px}h1,h2,p{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:8px;text-align:center}.box{display:flex;gap:10px;flex-wrap:wrap}.box div{flex:1;border:1px solid #000;padding:12px;text-align:center}</style></head><body>`;
+ html+=`<h1>SRT COMMODITIES</h1><h2>${title}</h2><p>${new Date().toLocaleDateString("en-IN")}</p>`;
+ html+=`<div class="box">${box}</div><br><table>${head}${rows}</table>`;
+ html+=`<script>setTimeout(()=>print(),400)<\/script></body></html>`;
+ w.document.write(html);w.document.close();
+}
+function clientPDF(k){let c=clientByKey(k);printPDF(c?label(c):"Client",S.trades.filter(t=>String(t.clientKey)==String(k)),true)}
+function personPDF(ty,name){let l=S.trades.filter(t=>ty=="admin"?t.admin==name:ty=="vendor"?t.v==name:false);printPDF(name,l,false)}
+function accPDF(){let ty=$("accType").value;if(ty=="client")clientPDF($("accName").value);else printPDF($("accName").value||"Accounts",accTrades(),false)}
+function saturday(){let d=new Date();if(d.getDay()==0)d.setDate(d.getDate()-1);else if(d.getDay()!=6)d.setDate(d.getDate()-((d.getDay()+1)%7));return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})+" (Saturday)"}
+function archiveNow(){if(!S.trades.length)return alert("No Data");if(!confirm("Archive?"))return;let lab=prompt("Date",saturday());if(lab==null)return;S.history.unshift({date:lab,time:new Date().toLocaleString("en-IN"),trades:JSON.parse(JSON.stringify(S.trades))});S.trades=[];save();alert("Saved")}
+function checkSunday(){let d=new Date();if(d.getDay()!=0||!S.trades.length)return;let key="sunday-"+d.toDateString();if(localStorage.getItem(key))return;localStorage.setItem(key,"1");S.history.unshift({date:saturday(),time:new Date().toLocaleString("en-IN"),trades:JSON.parse(JSON.stringify(S.trades))});S.trades=[];save()}
+function renderHistory(){
+ let h="";
+ S.history.forEach((x,i)=>{
+  let p=x.trades.reduce((s,t)=>s+t.pnl,0);
+  h+=`<div class="chip"><span>${x.date}<br><small>${x.trades.length} Trades | P&L ₹${p.toFixed(0)}</small></span><span>`;
+  h+=`<button class="small pdf" onclick="viewHistory(${i})">View</button>`;
+  h+=`<button class="small del" onclick="if(confirm('Delete?')){S.history.splice(${i},1);save()}">Delete</button></span></div>`;
+ });
+ $("historyList").innerHTML=h||"No Data";
+}
+function viewHistory(i){let h=S.history[i];$("historyDetail").innerHTML=`<h3>${h.date}</h3><div style="overflow:auto"><table><tr><th>ID</th><th>Admin</th><th>Client</th><th>Vendor</th><th>Item</th><th>Qty</th><th>P&L</th><th>Brokerage</th><th>Commission</th><th>Settlement</th><th>Net</th></tr>${h.trades.map(t=>row(t,false)).join("")}</table></div><button class="btn pdf" onclick="printPDF('${esc(h.date)}',S.history[${i}].trades,false)">PDF</button>`}
+function exportData(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="SRT-Backup.json";a.click()}
+function importData(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{try{S={...S,...JSON.parse(e.target.result)};migrate();save();alert("Saved")}catch(x){alert("Error")}};r.readAsText(f)}
+function resetTrades(){if(!S.trades.length)return alert("No Trades");if(prompt("Type RESET")==="RESET"){S.trades=[];save();alert("Trades Reset")}}
+resetRows();render();
+</script></body></html>
