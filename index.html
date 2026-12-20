@@ -4,7 +4,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 :root{--bg:#070b14;--bg2:#0b1220;--card:#111a2e;--card2:#0e1628;--line:rgba(255,255,255,.08);--mut:#8b96ad;--mut2:#5d6a84;--txt:#eef2f8;--yel:#facc15;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--r:16px}
 *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}html,body{overscroll-behavior:none;overflow-x:hidden}body{margin:0;background:radial-gradient(900px 500px at 20% -10%,rgba(250,204,21,.12),transparent 60%),radial-gradient(800px 500px at 90% 0%,rgba(59,130,246,.13),transparent 60%),var(--bg);color:var(--txt);min-height:100vh}
@@ -190,13 +189,13 @@ input:-webkit-autofill{-webkit-text-fill-color:#fff !important;-webkit-box-shado
 <button id="bn-patti" onclick="show('patti')"><span>📒</span><b>Patti</b></button>
 <button onclick="document.getElementById('side').classList.toggle('open')"><span>⋮</span><b>More</b></button>
 </div>
-<div id="pdfViewer"><div class="pdfHead"><button style="background:#facc15;color:#000" onclick="closePDF()">⬅ Back</button><b id="pdfTitle" style="color:#fff;flex:1">PDF</b><button style="background:#22c55e;color:#fff" onclick="downloadCurrentPDF()">Save as PDF</button><button style="background:#3b82f6;color:#fff" onclick="printCurrentPDF()">Print / Share</button></div><iframe id="pdfFrame"></iframe></div>
+<div id="pdfViewer"><div class="pdfHead"><button style="background:#facc15;color:#000" onclick="closePDF()">⬅ Back</button><b id="pdfTitle" style="color:#fff;flex:1">PDF</b><button style="background:#22c55e;color:#fff" onclick="downloadCurrentPDF()">Open in New Tab</button><button style="background:#3b82f6;color:#fff" onclick="printCurrentPDF()">Print / Share</button></div><iframe id="pdfFrame"></iframe></div>
 </div>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBkFzZHJ101zWncibcNJNMDaXCLpL0UlU0",authDomain:"srt-commodities.firebaseapp.com",projectId:"srt-commodities",storageBucket:"srt-commodities.firebasestorage.app",messagingSenderId:"365682192699",appId:"1:365682192699:web:b9e3ab0ec7837add59c71e"});
 const auth=firebase.auth(),db=firebase.firestore(),docRef=db.collection("srt").doc("main");
 let S={admins:[],clients:[],vendors:[],items:["Copper","Crude Oil","Zinc","Natural Gas","Gold","Mgold","Silver","Msilver"],trades:[],brk:[],comm:[],payments:[],history:[],hideComm:false,pattiPct:10,expenses:0,expensesRemark:"",pattiProfit:0,pattiLoss:0,withdrawals:[],pattiEntries:[]};
-let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="",curHist=-1,currentUser="",currentPdfUrl="",currentPdfName="SRT.pdf",currentPdfHtml="",currentPdfBody="";
+let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="",curHist=-1,currentUser="",currentPdfUrl="",currentPdfName="SRT.pdf";
 function isError(){return currentUser.toLowerCase()=="error"}
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/'/g,"\\'");
 const q2=v=>(parseFloat(v)||0).toFixed(2);
@@ -585,43 +584,26 @@ function renderAccounts(){
  $("accList").innerHTML=groupedHTML(l,false,ty);
 }
 function closePDF(){$("pdfViewer").style.display="none";if(currentPdfUrl)URL.revokeObjectURL(currentPdfUrl);currentPdfUrl="";}
-function printCurrentPDF(){downloadCurrentPDF()}
-async function downloadCurrentPDF(){
- if(!currentPdfBody) return;
- let name=currentPdfName.replace(".html",".pdf");
- let tmp=document.createElement("div");
- tmp.style.cssText="position:fixed;top:0;left:0;width:100%;background:#fff;color:#000;padding:10px;z-index:9999;";
- tmp.innerHTML=currentPdfBody;
- document.body.appendChild(tmp);
- await new Promise(r=>setTimeout(r,400));
- try{
-  let blob=await html2pdf().from(tmp).set({filename:name,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true},jsPDF:{format:'a4'}}).output('blob');
-  tmp.remove();
-  let file=new File([blob],name,{type:'application/pdf'});
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   try{await navigator.share({files:[file],title:'SRT COMMODITIES'});return;}catch(e){}
-  }
-  let url=URL.createObjectURL(blob);
-  let a=document.createElement("a"); a.href=url; a.download=name; a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),2000);
- }catch(e){ tmp.remove(); alert("PDF Error - Please Try Again"); }
-}
-function openPDFDoc(title,html,body){
+function printCurrentPDF(){if(!currentPdfUrl)return;window.open(currentPdfUrl,"_blank")}
+function downloadCurrentPDF(){if(!currentPdfUrl)return;window.open(currentPdfUrl,"_blank")}
+function openPDFDoc(title,html){
  if(currentPdfUrl)URL.revokeObjectURL(currentPdfUrl);
- currentPdfHtml=html; currentPdfBody=body||html;
- currentPdfName=title.replace(/[^a-z0-9]/gi,"_")+".pdf";
+ currentPdfUrl=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+ currentPdfName=title.replace(/[^a-z0-9]/gi,"_")+".html";
  $("pdfTitle").innerText=title;
- $("pdfFrame").srcdoc=html;
+ $("pdfFrame").src=currentPdfUrl;
  $("pdfViewer").style.display="flex";
 }
-function pdfStyle(){return `<style>*{box-sizing:border-box}body{font-family:Arial;padding:10px;margin:0;background:#fff;color:#000}h1{font-size:20px}h2{font-size:16px}p{text-align:center}h1,h2{text-align:center}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}th,td{border:1px solid #000;padding:6px 2px;text-align:center;word-break:break-word;color:#000}.box{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.box div{border:1px solid #000;padding:10px 2px;text-align:center;font-size:12px;color:#000}</style>`}
 function printFinalPDF(i){
  let h=S.history[i];if(!h||!h.summary)return alert("No Data");
  let s=h.summary;
  let rows=[["Total P&L",fmt(s.totalPnl)],["Total Brokerage",fmt(s.totalBrk)],["Total Commission",fmt(s.totalComm||0)],["META",fmt(s.meta)],["Patti ("+(s.pattiPct||0)+"%)",fmt(s.patti)],["FINAL",fmt(s.final)],["Expenses",fmt(s.expenses)]];
- let body=`<h1>SRT COMMODITIES</h1><h2>Final — ${h.date}</h2><p>${h.time||""}</p><div class="box" style="grid-template-columns:1fr 1fr">${rows.map(r=>`<div>${r[0]}<br><b>${r[1]}</b></div>`).join("")}</div><br><table><tr><th>Item</th><th>Amount</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>${s.expensesRemark?`<p>Expense Remark: ${s.expensesRemark}</p>`:""}`;
- let html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Final - ${h.date}</title>${pdfStyle()}</head><body>${body}</body></html>`;
- openPDFDoc("Final - "+h.date,html,pdfStyle()+body);
+ let html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Final - ${h.date}</title><style>*{box-sizing:border-box}body{font-family:Arial;padding:10px;margin:0}h1{font-size:20px}h2{font-size:16px}p{text-align:center}h1,h2{text-align:center}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px}th,td{border:1px solid #000;padding:6px 3px;text-align:center;word-break:break-word}.box{display:grid;grid-template-columns:1fr 1fr;gap:6px}.box div{border:1px solid #000;padding:10px 4px;text-align:center;font-size:12px}</style></head><body>`;
+ html+=`<h1>SRT COMMODITIES</h1><h2>Final — ${h.date}</h2><p>${h.time||""}</p>`;
+ html+=`<div class="box">${rows.map(r=>`<div>${r[0]}<br><b>${r[1]}</b></div>`).join("")}</div><br><table><tr><th>Item</th><th>Amount</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>`;
+ if(s.expensesRemark)html+=`<p>Expense Remark: ${s.expensesRemark}</p>`;
+ html+=`</body></html>`;
+ openPDFDoc("Final - "+h.date,html);
 }
 function printPDF(title,list,isClient,ty){
  if(!list.length)return alert("No Data");
@@ -641,9 +623,10 @@ function printPDF(title,list,isClient,ty){
  let box=`<div>P&L<br><b>${fmt(p)}</b></div><div>Brokerage<br><b>${fmt(b)}</b></div>`;
  if(!isClient&&!S.hideComm)box+=`<div>Commission<br><b>${fmt(c)}</b></div>`;
  box+=`<div>Settlement<br><b>${fmt(st)}</b></div><div>Net<br><b>${fmt(n)}</b></div>`;
- let body=`<h1>SRT COMMODITIES</h1><h2>${title}</h2><p>${new Date().toLocaleDateString("en-IN")}</p><div class="box">${box}</div><br><table>${head}${rows}</table>`;
- let html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>${pdfStyle()}</head><body>${body}</body></html>`;
- openPDFDoc(title,html,pdfStyle()+body);
+ let html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>*{box-sizing:border-box}body{font-family:Arial;padding:10px;margin:0}h1{font-size:20px}h2{font-size:16px}p{text-align:center}h1,h2{text-align:center}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}th,td{border:1px solid #000;padding:6px 2px;text-align:center;word-break:break-word}.box{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.box div{border:1px solid #000;padding:10px 2px;text-align:center;font-size:12px}@media print{body{padding:0}}</style></head><body>`;
+ html+=`<h1>SRT COMMODITIES</h1><h2>${title}</h2><p>${new Date().toLocaleDateString("en-IN")}</p>`;
+ html+=`<div class="box">${box}</div><br><table>${head}${rows}</table></body></html>`;
+ openPDFDoc(title,html);
 }
 function clientPDF(k){let c=clientByKey(k);printPDF(c?label(c):"Client",S.trades.filter(t=>String(t.clientKey)==String(k)),true)}
 function personPDF(ty,name){let l=S.trades.filter(t=>ty=="admin"?t.admin==name:ty=="vendor"?t.v==name:false);printPDF(name,l,false,ty)}
