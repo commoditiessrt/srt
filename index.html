@@ -69,6 +69,7 @@ input:-webkit-autofill:focus{-webkit-text-fill-color:#fff !important;-webkit-box
 <div class="card"><h3>Admin Wise</h3><div id="adminWise"></div></div>
 <div class="card"><h3>Vendor Wise</h3><div id="vendorWise"></div></div>
 <div class="metaBig"><h3>Summary</h3><div class="grid" id="metaGrid"></div><label>Patti %</label><input id="pattiPctInput" type="number" autocomplete="off" onchange="updatePatti(this.value)" style="max-width:140px"></div>
+<div class="metaBig"><h3>SRT</h3><div class="grid" id="srtGrid"></div><label>Expenses</label><input id="expensesInput" type="number" autocomplete="off" onchange="updateExpenses(this.value)" style="max-width:200px" placeholder="Expenses"><div class="grid" id="srtAdminGrid" style="margin-top:12px"></div></div>
 </section>
 <section id="sec-trades" style="display:none"><div class="card"><h3 id="tradeTitle">Trades</h3>
 <select id="tAdmin" autocomplete="off"></select><select id="tClient" onchange="autoAll()" autocomplete="off"></select>
@@ -140,7 +141,7 @@ input:-webkit-autofill:focus{-webkit-text-fill-color:#fff !important;-webkit-box
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBkFzZHJ101zWncibcNJNMDaXCLpL0UlU0",authDomain:"srt-commodities.firebaseapp.com",projectId:"srt-commodities",storageBucket:"srt-commodities.firebasestorage.app",messagingSenderId:"365682192699",appId:"1:365682192699:web:b9e3ab0ec7837add59c71e"});
 const auth=firebase.auth(),db=firebase.firestore(),docRef=db.collection("srt").doc("main");
-let S={admins:[],clients:[],vendors:[],items:["Copper","Crude Oil","Zinc","Natural Gas","Gold","Mgold","Silver","Msilver"],trades:[],brk:[],comm:[],payments:[],history:[],hideComm:false,pattiPct:10};
+let S={admins:[],clients:[],vendors:[],items:["Copper","Crude Oil","Zinc","Natural Gas","Gold","Mgold","Silver","Msilver"],trades:[],brk:[],comm:[],payments:[],history:[],hideComm:false,pattiPct:10,expenses:0};
 let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="",curHist=-1;
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/'/g,"\\'");
 const q2=v=>(parseFloat(v)||0).toFixed(2);
@@ -165,7 +166,7 @@ auth.onAuthStateChanged(user=>{
 function startDB(){
  if(unsub)unsub();
  $("dbStatus").innerText="🔴";
- unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}if(S.pattiPct===undefined)S.pattiPct=10;loaded=true;migrate();$("dbStatus").innerText="🟢";render()},
+ unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}if(S.pattiPct===undefined)S.pattiPct=10;if(S.expenses===undefined)S.expenses=0;loaded=true;migrate();$("dbStatus").innerText="🟢";render()},
  e=>{$("dbStatus").innerText="🔴";setTimeout(startDB,1500)});
 }
 function keyOf(c){return c&&c.ids&&c.ids.length?String(sortIds(c.ids)[0]):""}
@@ -233,6 +234,13 @@ function render(){
  let meta=tp+tb,pct=parseFloat(S.pattiPct)||0,patti=meta*pct/100,final=meta-patti;
  $("metaGrid").innerHTML=[["Total P&L",fmt(tp)],["Total Brokerage",fmt(tb)],["META",fmt(meta)],["PATTI ("+pct+"%)",fmt(patti)],["FINAL",fmt(final)]].map(c=>`<div class="stat"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
  if(document.activeElement!==$("pattiPctInput"))$("pattiPctInput").value=pct;
+ let exp=parseFloat(S.expenses)||0;
+ let srtVal=tb-tc-exp;
+ $("srtGrid").innerHTML=[["Total Brokerage",fmt(tb)],["Total Commission",fmt(tc)],["Expenses",fmt(exp)],["SRT",fmt(srtVal)]].map(c=>`<div class="stat"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
+ if(document.activeElement!==$("expensesInput"))$("expensesInput").value=exp||"";
+ let share=srtVal/3;
+ let top3=S.admins.slice(0,3);
+ $("srtAdminGrid").innerHTML=top3.map(a=>`<div class="stat"><small>${a}</small><b>${fmt(share)}</b></div>`).join("");
  keep("tAdmin",opts(S.admins,"Admin"));keep("tVendor",opts(S.vendors,"Vendor"));
  keep("tClient",`<option value="Self">Self</option>`+sortedClients().map(c=>`<option value="${keyOf(c)}">${label(c)}${isActive(c)?"":" - Inactive"}</option>`).join(""));
  keep("fAdmin",`<option value="All">All Admins</option>`+S.admins.map(x=>`<option>${x}</option>`).join(""));
@@ -248,6 +256,7 @@ function render(){
  renderCmBoxes();
 }
 function updatePatti(v){S.pattiPct=parseFloat(v)||0;save()}
+function updateExpenses(v){S.expenses=parseFloat(v)||0;save()}
 function filtered(){let l=S.trades;if($("fAdmin").value!="All")l=l.filter(t=>t.admin==$("fAdmin").value);if($("fVendor").value!="All")l=l.filter(t=>t.v==$("fVendor").value);if($("fClient").value=="Self")l=l.filter(t=>t.c=="Self");else if($("fClient").value!="All")l=l.filter(t=>String(t.clientKey)==$("fClient").value);if($("fItem").value!="All")l=l.filter(t=>t.item==$("fItem").value);return[...l].sort((a,b)=>(parseFloat(a.clientId)||999999)-(parseFloat(b.clientId)||999999))}
 function rateRow(x,i,fn,arr){
  let h=`<div class="rate"><span>${x.item} - ₹${x.amt} / Lot</span><span>`;
@@ -461,7 +470,7 @@ function clientPDF(k){let c=clientByKey(k);printPDF(c?label(c):"Client",S.trades
 function personPDF(ty,name){let l=S.trades.filter(t=>ty=="admin"?t.admin==name:ty=="vendor"?t.v==name:false);printPDF(name,l,false,ty)}
 function accPDF(){let ty=$("accType").value;if(ty=="client")clientPDF($("accName").value);else printPDF($("accName").value||"Accounts",accTrades(),false,ty)}
 function saturday(){let d=new Date();if(d.getDay()==0)d.setDate(d.getDate()-1);else if(d.getDay()!=6)d.setDate(d.getDate()-((d.getDay()+1)%7));return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})+" (Saturday)"}
-function archiveNow(){if(!S.trades.length)return alert("No Data");if(!confirm("Archive?"))return;let lab=prompt("Date",saturday());if(lab==null)return;S.history.unshift({date:lab,time:new Date().toLocaleString("en-IN"),trades:JSON.parse(JSON.stringify(S.trades))});S.trades=[];save();alert("Saved")}
+function archiveNow(){if(!S.trades.length)return alert("No Data");if(!confirm("Archive?"))return;let lab=prompt("Date",saturday());if(lab==null)return;S.history.unshift({date:lab,time:new Date().toLocaleString("en-IN"),trades:JSON.parse(JSON.stringify(S.trades))});S.trades=[];S.expenses=0;S.pattiPct=10;save();alert("Saved")}
 function renderHistory(){
  let h="";
  S.history.forEach((x,i)=>{
@@ -477,6 +486,6 @@ function delHistory(i){if(confirm("Delete Full History?")){S.history.splice(i,1)
 function delHistoryTrade(hi,tid){if(confirm("Delete this trade from History?")){S.history[hi].trades=S.history[hi].trades.filter(t=>t.id!=tid);save()}}
 function exportData(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="SRT-Backup.json";a.click()}
 function importData(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{try{S={...S,...JSON.parse(e.target.result)};migrate();save();alert("Saved")}catch(x){alert("Error")}};r.readAsText(f)}
-function resetTrades(){if(!S.trades.length)return alert("No Trades");if(prompt("Type RESET")==="RESET"){S.trades=[];save();alert("Trades Reset")}}
+function resetTrades(){if(!S.trades.length)return alert("No Trades");if(prompt("Type RESET")==="RESET"){S.trades=[];S.expenses=0;S.pattiPct=10;save();alert("Trades Reset")}}
 resetRows();render();
 </script></body></html>
