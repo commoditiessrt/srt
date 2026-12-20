@@ -166,7 +166,7 @@ auth.onAuthStateChanged(user=>{
 function startDB(){
  if(unsub)unsub();
  $("dbStatus").innerText="🔴";
- unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}if(S.pattiPct===undefined)S.pattiPct=10;if(S.expenses===undefined)S.expenses=0;if(S.pattiProfit===undefined)S.pattiProfit=0;if(S.pattiLoss===undefined)S.pattiLoss=0;if(!S.withdrawals)S.withdrawals=[];if(!S.pattiEntries)S.pattiEntries=[];loaded=true;migrate();$("dbStatus").innerText="🟢";render()},
+ unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}if(S.pattiPct===undefined)S.pattiPct=10;if(S.expenses===undefined)S.expenses=0;if(!S.withdrawals)S.withdrawals=[];if(!S.pattiEntries)S.pattiEntries=[];S.pattiProfit=0;S.pattiLoss=0;loaded=true;migrate();$("dbStatus").innerText="🟢";render()},
  e=>{$("dbStatus").innerText="🔴";setTimeout(startDB,1500)});
 }
 function keyOf(c){return c&&c.ids&&c.ids.length?String(sortIds(c.ids)[0]):""}
@@ -230,25 +230,26 @@ function currentPatti(){
  let meta=tp+tb,pct=parseFloat(S.pattiPct)||0;
  return meta*pct/100;
 }
+function pattiTotals(){
+ let profit=0,loss=0;
+ (S.pattiEntries||[]).forEach(e=>{if(e.type=="Profit")profit+=parseFloat(e.amt)||0;else loss+=parseFloat(e.amt)||0});
+ return {profit,loss};
+}
 function applyPattiToTotals(dateLabel){
  let p=currentPatti();
- if(p>0){S.pattiLoss=(parseFloat(S.pattiLoss)||0)+p;S.pattiEntries.unshift({date:dateLabel||new Date().toLocaleDateString("en-IN"),type:"Loss",amt:Math.abs(p)})}
- else if(p<0){S.pattiProfit=(parseFloat(S.pattiProfit)||0)+Math.abs(p);S.pattiEntries.unshift({date:dateLabel||new Date().toLocaleDateString("en-IN"),type:"Profit",amt:Math.abs(p)})}
+ if(p>0){S.pattiEntries.unshift({date:dateLabel||new Date().toLocaleDateString("en-IN"),type:"Loss",amt:Math.abs(p)})}
+ else if(p<0){S.pattiEntries.unshift({date:dateLabel||new Date().toLocaleDateString("en-IN"),type:"Profit",amt:Math.abs(p)})}
 }
 function delPattiEntry(i){
  if(!isError())return alert("Only ERROR Can Delete");
  if(!confirm("Delete This Patti Entry?"))return;
- let e=S.pattiEntries[i];
- if(!e)return;
- if(e.type=="Loss")S.pattiLoss=Math.max(0,(parseFloat(S.pattiLoss)||0)-(parseFloat(e.amt)||0));
- else S.pattiProfit=Math.max(0,(parseFloat(S.pattiProfit)||0)-(parseFloat(e.amt)||0));
  S.pattiEntries.splice(i,1);save();
 }
 function pattiBalance(){
- let profit=parseFloat(S.pattiProfit)||0,loss=parseFloat(S.pattiLoss)||0;
+ let t=pattiTotals();
  let add=0,wd=0;
  (S.withdrawals||[]).forEach(w=>{if(w.type=="Add")add+=parseFloat(w.amt)||0;else wd+=parseFloat(w.amt)||0});
- return profit-loss+add-wd;
+ return t.profit-t.loss+add-wd;
 }
 function render(){
  let tp=S.trades.reduce((s,t)=>s+t.pnl,0),tb=S.trades.reduce((s,t)=>s+t.brk,0),tc=S.trades.reduce((s,t)=>s+t.comm,0),ts=S.trades.reduce((s,t)=>s+stl(t),0),tq=S.trades.reduce((s,t)=>s+(parseFloat(t.qty)||0),0);
@@ -268,7 +269,7 @@ function render(){
  let share=srtVal/3;
  let top3=S.admins.slice(0,3);
  $("srtAdminGrid").innerHTML=top3.map(a=>`<div class="stat"><small>${a}</small><b>${fmt(share)}</b></div>`).join("");
- let profit=parseFloat(S.pattiProfit)||0,loss=parseFloat(S.pattiLoss)||0,bal=pattiBalance();
+ let pt=pattiTotals(),profit=pt.profit,loss=pt.loss,bal=pattiBalance();
  let cur=currentPatti();
  let curColor=cur>0?"#ef4444":cur<0?"#22c55e":"#facc15";
  $("pattiGrid").innerHTML=`<div class="stat"><small>Profit</small><b style="color:#22c55e">${fmt(Math.abs(profit))}</b></div><div class="stat"><small>Loss</small><b style="color:#ef4444">${fmt(Math.abs(loss))}</b></div><div class="stat"><small>Balance</small><b style="color:${bal>=0?'#22c55e':'#ef4444'}">${fmt(Math.abs(bal))}</b></div><div class="stat"><small>Current Patti</small><b style="color:${curColor}">${fmt(Math.abs(cur))}</b></div>`;
