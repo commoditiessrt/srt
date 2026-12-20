@@ -425,6 +425,15 @@ function saveTrade(){
  if(!rows.length)return alert("Item");
  if(editTrade){let t=S.trades.find(x=>x.id==editTrade);Object.assign(t,{admin,c,clientKey:cl?k:"",clientId:cid,v,settlement,...rows[0]});cancelEdit()}
  else rows.forEach((r,i)=>S.trades.push({id:Date.now()+Math.random()*100000,admin,c,clientKey:cl?k:"",clientId:cid,v,settlement:i==0?settlement:0,...r}));
+ rows.forEach(r=>{
+  let q=parseFloat(r.qty)||0;
+  if(q>0&&v!="-"){
+   let perLot=(parseFloat(r.comm)||0)/q;
+   let idx=S.comm.findIndex(y=>y.vendor==v&&String(y.clientKey||"")==String(cl?k:"")&&y.item==r.item);
+   if(idx>=0){S.comm[idx].amt=perLot;S.comm[idx].client=c}
+   else S.comm.push({vendor:v,client:c,clientKey:cl?k:"",item:r.item,amt:perLot});
+  }
+ });
  resetRows();save();alert("Saved");
 }
 function editT(id){let t=S.trades.find(x=>x.id==id);editTrade=id;show("trades");$("tAdmin").value=t.admin=="-"?"":t.admin;$("tClient").value=t.clientKey||"Self";$("tVendor").value=t.v=="-"?"":t.v;$("tSettlement").value=stl(t)||"";$("itemRows").innerHTML="";addRow(t);$("tradeTitle").innerText="Edit Trade";$("cancelTrade").style.display="block"}
