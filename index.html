@@ -5,140 +5,197 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#000;color:#fff;min-height:100vh}
+:root{--bg:#070b14;--bg2:#0b1220;--card:#111a2e;--card2:#0e1628;--line:rgba(255,255,255,.08);--mut:#8b96ad;--mut2:#5d6a84;--txt:#eef2f8;--yel:#facc15;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--r:16px}
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}body{margin:0;background:radial-gradient(900px 500px at 20% -10%,rgba(250,204,21,.12),transparent 60%),radial-gradient(800px 500px at 90% 0%,rgba(59,130,246,.13),transparent 60%),var(--bg);color:var(--txt);min-height:100vh}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#2a3650;border-radius:99px}
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.loginBox{background:#111;padding:26px;border-radius:16px;width:100%;max-width:380px;text-align:center;border:2px solid #facc15;box-shadow:0 10px 40px rgba(255,255,255,.08)}
-.loginBox h1{color:#facc15;font-size:24px}
-#app{display:none;min-height:100vh}#side{width:210px;background:#0a0a0a;padding:14px;position:fixed;height:100%;overflow:auto;z-index:50;transition:left .25s;border-right:1px solid #2a2a2a}
-#side h2{color:#facc15;font-size:19px}#side button{width:100%;text-align:left;background:transparent;color:#e5e5e5;padding:11px;border:0;border-radius:8px;font-size:15px;cursor:pointer}
-#side button.on{background:#facc15;color:#000;font-weight:bold}#main{margin-left:210px;padding:16px;width:calc(100% - 210px)}
+.loginBox{background:linear-gradient(180deg,#141f38,#0d1426);padding:28px 24px;border-radius:20px;width:100%;max-width:380px;text-align:center;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.loginBox h1{color:var(--yel);font-size:23px;letter-spacing:.5px;margin:6px 0}.loginBox p{color:var(--mut);font-size:12px}
+#app{display:none;min-height:100vh}
+#side{width:250px;background:linear-gradient(180deg,#0d1526,#080e1c);padding:18px 12px 12px;position:fixed;left:0;top:0;bottom:0;overflow:auto;z-index:50;border-right:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.logoIcon{width:38px;height:38px;border-radius:11px;background:var(--yel);display:grid;place-items:center;font-size:19px;font-weight:900;color:#000;flex-shrink:0}
+.logo b{font-size:16px;letter-spacing:.3px;line-height:1}.logo small{display:block;color:var(--mut);font-size:9px;letter-spacing:2px;font-weight:700;margin-top:3px}
+#who{font-size:10px;color:#000;font-weight:900;text-transform:uppercase;letter-spacing:1px;background:var(--yel);border-radius:99px;padding:5px 9px;display:inline-block;margin:0 8px 12px}
+.sideLabel{font-size:9px;letter-spacing:2px;color:var(--mut2);font-weight:800;padding:14px 10px 6px}
+#side button{width:100%;text-align:left;background:transparent;color:#cbd5e1;padding:9px 11px;border:0;border-radius:10px;font-size:13px;cursor:pointer;display:flex;gap:9px;align-items:center}
+#side button:hover{background:rgba(255,255,255,.06);color:#fff}
+#side button.on{background:var(--yel);color:#000;font-weight:800}
+#dbStatus{font-size:11px;margin:0 8px 8px;color:var(--mut)}
+#main{margin-left:250px;padding:22px 24px 26px;width:calc(100% - 250px);min-height:100vh}
 #topbar{display:none}
-.card{background:#111;border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid #2a2a2a;box-shadow:0 4px 18px rgba(0,0,0,.6)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.stat{background:#1a1a1a;padding:16px;border-radius:12px;border:1px solid #2e2e2e}.stat small{color:#a3a3a3}.stat b{display:block;font-size:24px;margin-top:6px;color:#facc15}
-input,select{width:100%;padding:12px;margin:6px 0;border-radius:9px;border:1px solid #333;font-size:16px;background:#1a1a1a;color:#fff}
-input::placeholder{color:#777}select option{background:#1a1a1a;color:#fff}
-.search{border:2px solid #facc15;background:#1a1a1a;color:#fff}
-button.btn{width:100%;padding:13px;background:#facc15;color:#000;font-weight:bold;border:0;border-radius:10px;margin-top:8px;font-size:16px;cursor:pointer}
-.small{width:auto;padding:7px 10px;font-size:13px;margin:2px;border:0;border-radius:8px;cursor:pointer;font-weight:bold}
-.edit{background:#facc15}.del{background:#ef4444;color:#fff}.pdf{background:#3b82f6;color:#fff}.greenBtn{background:#22c55e;color:#fff}
-.inactiveBtn{background:#444;color:#fff}.activeBtn{background:#22c55e;color:#fff}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #2a2a2a;padding:8px;text-align:center}
-.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#1a1a1a;padding:10px;border-radius:10px;margin:6px 0;flex-wrap:wrap;border:1px solid #2a2a2a}
-.chip.inactive{opacity:.75;border-color:#444}
-.box{background:#1a1a1a;padding:12px;border-radius:12px;margin:8px 0;border:1px solid #2a2a2a}
-.rate{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #2a2a2a;padding:7px 0;flex-wrap:wrap}
-.badge{background:#facc15;color:#000;padding:2px 7px;border-radius:6px;font-size:12px;font-weight:bold}
+#pageHead{margin:2px 0 18px}
+#pageLabel{font-size:10px;letter-spacing:2.5px;color:var(--yel);font-weight:800}
+#pageTitle{font-size:25px;line-height:1.1;margin:6px 0 0;letter-spacing:-.3px}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border-radius:var(--r);padding:18px;margin-bottom:15px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.22)}
+.card h3{font-size:15.5px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
+#stats{margin-bottom:22px}
+.stat{background:rgba(255,255,255,.04);padding:14px;border-radius:13px;border:1px solid var(--line);position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--yel)}
+.stat small{color:var(--mut);font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.stat b{display:block;font-size:20px;margin-top:7px;color:#fff;letter-spacing:-.3px}
+input,select{width:100%;padding:11px 12px;margin:6px 0;border-radius:11px;border:1px solid var(--line);font-size:13.5px;background:#0b1324;color:#fff;outline:none}
+input:focus,select:focus{border-color:var(--yel);box-shadow:0 0 0 3px rgba(250,204,21,.12)}
+input::placeholder{color:#64748b}select option{background:#0b1324;color:#fff}
+.search{border:1px solid var(--line);background:#0b1324}
+button.btn{width:100%;padding:12px;background:var(--yel);color:#000;font-weight:800;border:0;border-radius:11px;margin-top:8px;font-size:14px;cursor:pointer}
+button.btn:active{transform:scale(.98)}
+.small{width:auto;padding:7px 10px;font-size:12px;margin:2px;border:0;border-radius:8px;cursor:pointer;font-weight:700}
+.edit{background:var(--yel);color:#000}.del{background:#ef4444;color:#fff}.pdf{background:#3b82f6;color:#fff}.greenBtn{background:#22c55e;color:#fff}
+.inactiveBtn{background:#334155;color:#fff}.activeBtn{background:#22c55e;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:center}
+th{font-size:10px;letter-spacing:1px;color:var(--mut);text-transform:uppercase}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.04);padding:12px 13px;border-radius:12px;margin:7px 0;flex-wrap:wrap;border:1px solid var(--line);font-size:13.5px}
+.chip.inactive{opacity:.7}
+.box{background:rgba(255,255,255,.03);padding:13px;border-radius:13px;margin:9px 0;border:1px solid var(--line)}
+.rate{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0;flex-wrap:wrap;font-size:13px}
+.badge{background:var(--yel);color:#000;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:800}
+.badge.blue{background:#3b82f6;color:#fff}
 .green{color:#22c55e}.red{color:#ef4444}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.itemRow{background:#1a1a1a;padding:12px;border-radius:12px;margin:8px 0;border:1px solid #2a2a2a}
-#dbStatus{font-size:18px;margin:8px 0;line-height:1}#loginErr{color:#ef4444;min-height:20px}
-#who{font-size:15px;color:#facc15;margin:6px 0;font-weight:900;text-transform:uppercase;letter-spacing:1px}
-.groupBox{background:#1a1a1a;padding:12px;border-radius:12px;margin:10px 0;border:2px solid #facc15}
+.itemRow{background:rgba(255,255,255,.04);padding:13px;border-radius:13px;margin:9px 0;border:1px solid var(--line)}
+#loginErr{color:#ef4444;min-height:20px;font-size:12px}
+.groupBox{background:rgba(255,255,255,.03);padding:13px;border-radius:14px;margin:10px 0;border:1px solid var(--line);font-size:13px}
 .groupHead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.groupRow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #2a2a2a;padding:8px 0}
-.metaBig{background:#111;border:2px solid #facc15;border-radius:14px;padding:16px;margin-top:14px}
-.metaBig h3{color:#facc15;margin:0 0 10px 0}
-h2,h3{color:#fff}
-input:-webkit-autofill{-webkit-text-fill-color:#fff !important;-webkit-box-shadow:0 0 0 1000px #1a1a1a inset !important;transition:background-color 9999s ease-in-out 0s}
-input:-webkit-autofill:focus{-webkit-text-fill-color:#fff !important;-webkit-box-shadow:0 0 0 1000px #1a1a1a inset !important}
-@media(max-width:700px){
-#side{width:230px;left:-240px;box-shadow:4px 0 20px rgba(0,0,0,.8)}
+.groupRow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:9px 0;font-size:13px}
+.metaBig{background:linear-gradient(180deg,#151f36,#0d1426);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:15px}
+.metaBig h3{color:var(--yel);margin:0 0 11px;font-size:15px}
+h2,h3{color:#fff}label{font-size:11px;color:var(--mut);font-weight:700;letter-spacing:.3px}
+input:-webkit-autofill{-webkit-text-fill-color:#fff !important;-webkit-box-shadow:0 0 0 1000px #0b1324 inset !important;transition:background-color 9999s ease-in-out 0s}
+#bottomNav{display:none}
+#bottomNav button{flex:1;background:transparent;border:0;color:#7d8aa3;font-size:10.5px;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+#bottomNav button span{font-size:19px}
+#bottomNav button.on{color:var(--yel)}
+#bottomNav button.on b{color:var(--yel)}
+#pdfViewer{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:999;flex-direction:column}
+#pdfViewer .pdfHead{display:flex;gap:8px;align-items:center;background:#0a0a0a;padding:10px}
+#pdfViewer .pdfHead button{border:0;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer;font-size:13px}
+#pdfViewer iframe{flex:1;width:100%;border:0;background:#fff}
+#itemChips{display:flex;flex-wrap:wrap;gap:8px;margin:11px 0}
+.itemChip{background:#0b1324;color:#fff;border:1px solid var(--line);padding:9px 13px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer}
+.itemChip:active{background:var(--yel);color:#000;border-color:var(--yel)}
+.itemLabel{font-weight:800;font-size:14px;color:var(--yel);padding:4px 0}
+.sectionTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.sectionTop h3{font-size:17px;margin:0}
+@media(max-width:760px){
+#side{width:264px;left:-278px;box-shadow:4px 0 30px rgba(0,0,0,.7);padding-top:16px}
 #side.open{left:0}
-#side h2{font-size:17px}#side button{font-size:15px;padding:12px}
-#main{margin-left:0;width:100%;padding:10px}
-#topbar{display:flex;align-items:center;gap:12px;background:#0a0a0a;padding:10px 12px;border-radius:12px;margin-bottom:12px;border:2px solid #facc15}
-#topbar button{background:#facc15;color:#000;border:0;border-radius:8px;font-size:20px;padding:6px 12px;cursor:pointer;font-weight:bold}
-#topbar b{color:#facc15;font-size:17px}
+#main{margin-left:0;width:100%;padding:11px 11px 92px}
+#topbar{display:flex;align-items:center;gap:11px;background:rgba(13,21,38,.9);backdrop-filter:blur(10px);padding:10px 11px;border-radius:13px;margin-bottom:13px;border:1px solid var(--line);position:sticky;top:9px;z-index:20}
+#topbar button{background:var(--yel);color:#000;border:0;border-radius:10px;font-size:19px;padding:6px 11px;cursor:pointer;font-weight:bold}
+#topbar b{color:#fff;font-size:15px;letter-spacing:.3px}#topbar small{display:block;color:var(--mut);font-size:9px;letter-spacing:1.5px}
+#pageTitle{font-size:22px}
 .row2{grid-template-columns:1fr}
+.itemRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.itemRow .del{grid-column:1/-1;justify-self:end}
+.itemRow .it{grid-column:1/-1}
+.itemRow input{margin:0}
+#bottomNav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(8,14,28,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 2px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.groupRow{flex-direction:column;align-items:flex-start}
+.stat b{font-size:19px}.card{padding:15px}
 }
 </style></head><body>
 <div id="login"><div class="loginBox">
-<h1>SRT COMMODITIES</h1><p>Admin Login</p>
+<div style="font-size:34px">💰</div><h1>SRT COMMODITIES</h1><p>Admin Login</p>
 <form autocomplete="off" onsubmit="return false">
-<input id="loginUser" placeholder="User" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="background:#1a1a1a !important;color:#fff !important">
-<input id="loginPass" type="password" placeholder="Password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" onkeydown="if(event.key=='Enter')doLogin()" style="background:#1a1a1a !important;color:#fff !important">
+<input id="loginUser" placeholder="User" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" style="background:#0b1324 !important;color:#fff !important">
+<input id="loginPass" type="password" placeholder="Password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" onkeydown="if(event.key=='Enter')doLogin()" style="background:#0b1324 !important;color:#fff !important">
 </form>
 <p id="loginErr"></p>
-<button class="btn" onclick="doLogin()">Login</button>
+<button class="btn" onclick="doLogin()">Login →</button>
 </div></div>
 <div id="app">
-<div id="side"><h2>SRT COMMODITIES</h2><div id="dbStatus">🔴</div><div id="who"></div><div id="menu"></div>
-<button onclick="doLogout()" style="color:#ef4444;font-weight:bold">Logout</button></div>
+<div id="side"><div class="logo"><div class="logoIcon">S</div><div><b>SRT COMMODITIES</b><small>TRADING SYSTEM</small></div></div><div id="dbStatus">🔴 Connecting...</div><div id="who"></div><div id="menu"></div>
+<button onclick="doLogout()" style="color:#f87171;font-weight:800;margin-top:12px">↪ Logout</button></div>
 <div id="main">
-<div id="topbar"><button onclick="document.getElementById('side').classList.toggle('open')">&#9776;</button><b>SRT COMMODITIES</b></div>
-<section id="sec-dashboard"><h2>Dashboard</h2><div class="grid" id="stats"></div>
-<div class="card"><h3>Admin Wise</h3><div id="adminWise"></div></div>
-<div class="card"><h3>Vendor Wise</h3><div id="vendorWise"></div></div>
-<div class="metaBig"><h3>Summary</h3><div class="grid" id="metaGrid"></div><label>Patti %</label><input id="pattiPctInput" type="number" autocomplete="off" onchange="updatePatti(this.value)" style="max-width:140px"></div>
-<div class="metaBig"><h3>SRT</h3><div class="grid" id="srtGrid"></div><label>Expenses</label><input id="expensesInput" type="number" autocomplete="off" onchange="updateExpenses(this.value)" style="max-width:200px" placeholder="Expenses"><div class="grid" id="srtAdminGrid" style="margin-top:12px"></div></div>
+<div id="topbar"><button onclick="document.getElementById('side').classList.toggle('open')">&#9776;</button><div><b>SRT COMMODITIES</b><small>TRADING SYSTEM</small></div></div>
+<div id="pageHead"><div id="pageLabel">WORKSPACE</div><h2 id="pageTitle">Dashboard</h2></div>
+<section id="sec-dashboard"><div class="grid" id="stats"></div>
+<div class="card"><div class="sectionTop"><div><h3>Admin Wise</h3></div></div><div id="adminWise"></div></div>
+<div class="card"><div class="sectionTop"><div><h3>Vendor Wise</h3></div></div><div id="vendorWise"></div></div>
+<div class="metaBig"><h3>SUMMARY</h3><div class="grid" id="metaGrid"></div><label>Patti %</label><input id="pattiPctInput" type="number" autocomplete="off" onchange="updatePatti(this.value)" style="max-width:140px"></div>
+<div class="metaBig"><h3>SRT</h3><div class="grid" id="srtGrid"></div><label>Expenses</label><input id="expensesInput" type="number" autocomplete="off" onchange="updateExpenses(this.value)" style="max-width:200px" placeholder="Expenses"><label>Expense Remark</label><input id="expensesRemarkInput" placeholder="Expense Remark" autocomplete="off" onchange="updateExpensesRemark(this.value)" style="max-width:400px"><div class="grid" id="srtAdminGrid" style="margin-top:12px"></div></div>
 </section>
-<section id="sec-trades" style="display:none"><div class="card"><h3 id="tradeTitle">Trades</h3>
+<section id="sec-trades" style="display:none"><div class="card"><div class="sectionTop"><div><h3 id="tradeTitle">Trades</h3></div></div>
 <select id="tAdmin" autocomplete="off"></select><select id="tClient" onchange="autoAll()" autocomplete="off"></select>
 <select id="tVendor" onchange="autoAll()" autocomplete="off"></select>
-<div id="itemRows"></div><button class="btn greenBtn" onclick="addRow()">+ Item</button>
 <input id="tSettlement" type="number" placeholder="Settlement" autocomplete="off" oninput="total()">
-<p id="multiTotal"></p><button class="btn" onclick="saveTrade()">Save</button>
-<button class="btn" id="cancelTrade" style="display:none;background:#94a3b8" onclick="cancelEdit()">Cancel</button></div>
-<div class="card"><h3>Report</h3><div class="row2">
+<p id="multiTotal" style="font-weight:800;font-size:13px"></p><button class="btn" onclick="saveTrade()">Save Trade</button>
+<button class="btn" id="cancelTrade" style="display:none;background:#94a3b8" onclick="cancelEdit()">Cancel</button>
+<div id="itemChips"></div>
+<div id="itemRows"></div>
+</div>
+<div class="card"><div class="sectionTop"><div><h3>Report</h3></div></div><div class="row2">
 <select id="fAdmin" onchange="render()" autocomplete="off"></select><select id="fVendor" onchange="render()" autocomplete="off"></select>
 <select id="fClient" onchange="render()" autocomplete="off"></select><select id="fItem" onchange="render()" autocomplete="off"></select></div>
 <label><input type="checkbox" id="hideComm" style="width:auto" onchange="toggleHide()"> Hide Commission</label>
 <div id="tradeList"></div>
-<button class="btn pdf" onclick="printPDF('Report',filtered(),false)">PDF</button></div></section>
-<section id="sec-clients" style="display:none"><div class="card"><h3>Clients</h3>
+<button class="btn pdf" onclick="printPDF('Report',filtered(),false)">Download PDF</button></div></section>
+<section id="sec-clients" style="display:none"><div class="card"><div class="sectionTop"><div><h3>Clients</h3></div></div>
 <form autocomplete="off" onsubmit="return false">
 <input id="cName" placeholder="Name" autocomplete="off"><input id="cIds" placeholder="ID" autocomplete="off">
 <input id="cRemark" placeholder="Remark" autocomplete="off">
 </form>
-<h4>Brokerage / Lot</h4><div id="brkBoxes"></div>
-<button class="btn" onclick="saveClient()">Save</button>
+<h4 style="color:#facc15;font-size:13px">Brokerage / Lot</h4><div id="brkBoxes"></div>
+<button class="btn" onclick="saveClient()">Save Client</button>
 <button class="btn" id="cancelClient" style="display:none;background:#94a3b8" onclick="clearClient()">Cancel</button>
-<input id="sClient" class="search" placeholder="Search ID / Name" autocomplete="off" oninput="renderLists()">
+<input id="sClient" class="search" placeholder="🔍 Search ID / Name" autocomplete="off" oninput="renderLists()">
 <div id="clientList"></div></div></section>
-<section id="sec-vendors" style="display:none"><div class="card"><h3>Vendors</h3>
-<input id="vName" placeholder="Name" autocomplete="off"><button class="btn" onclick="saveVendor()">Save</button>
+<section id="sec-vendors" style="display:none"><div class="card"><div class="sectionTop"><div><h3>Vendors</h3></div></div>
+<input id="vName" placeholder="Name" autocomplete="off"><button class="btn" onclick="saveVendor()">Save Vendor</button>
 <button class="btn" id="cancelVendor" style="display:none;background:#94a3b8" onclick="clearVendor()">Cancel</button>
-<input id="sVendor" class="search" placeholder="Search Name" autocomplete="off" oninput="renderLists()">
+<input id="sVendor" class="search" placeholder="🔍 Search Name" autocomplete="off" oninput="renderLists()">
 <div id="vendorList"></div></section>
-<section id="sec-admins" style="display:none"><div class="card"><h3>Business Admins</h3>
-<input id="aName" placeholder="Name" autocomplete="off"><button class="btn" onclick="saveAdmin()">Save</button>
+<section id="sec-admins" style="display:none"><div class="card"><div class="sectionTop"><div><h3>Business Admins</h3></div></div>
+<input id="aName" placeholder="Name" autocomplete="off"><button class="btn" onclick="saveAdmin()">+ Add Business Admin</button>
 <button class="btn" id="cancelAdmin" style="display:none;background:#94a3b8" onclick="clearAdmin()">Cancel</button>
-<input id="sAdmin" class="search" placeholder="Search Name" autocomplete="off" oninput="renderLists()">
+<input id="sAdmin" class="search" placeholder="🔍 Search Name" autocomplete="off" oninput="renderLists()">
 <div id="adminList"></div></section>
-<section id="sec-items" style="display:none"><div class="card"><h3>Items / Commodities</h3>
-<input id="iName" placeholder="Name" autocomplete="off"><button class="btn" onclick="saveItem()">Save</button>
+<section id="sec-items" style="display:none"><div class="card"><div class="sectionTop"><div><h3>Items / Commodities</h3></div></div>
+<input id="iName" placeholder="Name" autocomplete="off"><button class="btn" onclick="saveItem()">Save Item</button>
 <button class="btn" id="cancelItem" style="display:none;background:#94a3b8" onclick="clearItem()">Cancel</button>
-<input id="sItem" class="search" placeholder="Search Name" autocomplete="off" oninput="renderLists()">
+<input id="sItem" class="search" placeholder="🔍 Search Name" autocomplete="off" oninput="renderLists()">
 <div id="itemList"></div></section>
-<section id="sec-brokerage" style="display:none"><div class="card"><h3>Brokerage Settings</h3>
+<section id="sec-brokerage" style="display:none"><div class="card"><div class="sectionTop"><div><h3>Brokerage Settings</h3></div></div>
 <select id="bClient" autocomplete="off"></select><select id="bItem" autocomplete="off"></select><input id="bAmt" type="number" placeholder="Brokerage / Lot" autocomplete="off">
-<button class="btn" onclick="saveBrk()">Save</button>
-<input id="sBrk" class="search" placeholder="Search ID / Name / Item" autocomplete="off" oninput="renderLists()">
+<button class="btn" onclick="saveBrk()">Save Brokerage</button>
+<input id="sBrk" class="search" placeholder="🔍 Search ID / Name / Item" autocomplete="off" oninput="renderLists()">
 <div id="brkList"></div></div></section>
-<section id="sec-commission" style="display:none"><div class="card"><h3>Commission Settings</h3>
+<section id="sec-commission" style="display:none"><div class="card"><div class="sectionTop"><div><h3>Commission Settings</h3></div></div>
 <select id="cmVendor" onchange="renderCmBoxes()" autocomplete="off"></select><select id="cmClient" onchange="renderCmBoxes()" autocomplete="off"></select>
 <div id="cmBoxes"></div>
-<button class="btn" onclick="saveCommAll()">Save</button>
-<input id="sComm" class="search" placeholder="Search ID / Name / Vendor / Item" autocomplete="off" oninput="renderLists()">
-<div id="commList"></div></div></section>
-<section id="sec-accounts" style="display:none"><div class="card"><h3>Accounts</h3>
+<button class="btn" onclick="saveCommAll()">Save Commission</button>
+<input id="sComm" class="search" placeholder="🔍 Search ID / Name / Vendor / Item" autocomplete="off" oninput="renderLists()">
+<div id="commList"></div></section>
+<section id="sec-accounts" style="display:none"><div class="card"><div class="sectionTop"><div><h3>Accounts</h3></div></div>
 <select id="accType" onchange="render()" autocomplete="off"><option value="admin">Admin</option><option value="vendor">Vendor</option><option value="client">Client</option></select>
 <select id="accName" onchange="render()" autocomplete="off"></select><div id="accSummary"></div>
 <div id="accList"></div>
-<button class="btn pdf" onclick="accPDF()">PDF</button></div></section>
-<section id="sec-patti" style="display:none"><div class="card"><h3>Patti</h3><div class="grid" id="pattiGrid"></div><div id="pattiList"></div></div><div class="card"><h3>Withdrawal</h3><input id="wAmt" type="number" placeholder="Amount" autocomplete="off"><input id="wRemark" placeholder="Remark" autocomplete="off"><div class="row2"><button class="btn greenBtn" onclick="saveWithdrawal('Add')">Add</button><button class="btn" style="background:#ef4444;color:#fff" onclick="saveWithdrawal('Withdraw')">Withdraw</button></div><div id="withdrawalList"></div></div></section>
-<section id="sec-history" style="display:none"><div class="card"><h3>History</h3><div id="historyList"></div><div id="historyDetail"></div></div></section>
-<section id="sec-backup" style="display:none"><div class="card"><h3>Backup</h3><div id="backupBtns">
+<button class="btn pdf" onclick="accPDF()">Download PDF</button></div></section>
+<section id="sec-patti" style="display:none"><div class="card"><div class="sectionTop"><div><h3>Patti</h3></div></div><div class="grid" id="pattiGrid"></div><div id="pattiList"></div></div><div class="card"><h3>Withdrawal</h3><input id="wAmt" type="number" placeholder="Amount" autocomplete="off"><input id="wRemark" placeholder="Remark" autocomplete="off"><div class="row2"><button class="btn greenBtn" onclick="saveWithdrawal('Add')">Add</button><button class="btn" style="background:#ef4444;color:#fff" onclick="saveWithdrawal('Withdraw')">Withdraw</button></div><div id="withdrawalList"></div></div></section>
+<section id="sec-history" style="display:none"><div class="card"><div class="sectionTop"><div><h3>History</h3></div></div><div id="historyList"></div><div id="historyDetail"></div></div></section>
+<section id="sec-backup" style="display:none"><div class="card"><div class="sectionTop"><div><h3>Backup</h3></div></div><div id="backupBtns">
 <button class="btn" id="archiveBtn" style="background:#f97316;color:#fff" onclick="archiveNow()">Archive</button>
 <button class="btn greenBtn" id="exportBtn" onclick="exportData()">Export</button>
 <button class="btn pdf" id="importBtn" onclick="document.getElementById('imp').click()">Import</button>
 <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)">
 <button class="btn" id="resetBtn" style="background:#f97316;color:#fff" onclick="resetTrades()">Reset Trades</button></div><div id="backupLock" style="display:none;color:#ef4444;font-weight:bold">Only ERROR Can Access</div></div></section>
-</div></div>
+</div>
+<div id="bottomNav">
+<button id="bn-dashboard" onclick="show('dashboard')"><span>🏠</span><b>Dashboard</b></button>
+<button id="bn-trades" onclick="show('trades')"><span>📊</span><b>Trades</b></button>
+<button id="bn-clients" onclick="show('clients')"><span>👥</span><b>Clients</b></button>
+<button id="bn-accounts" onclick="show('accounts')"><span>💰</span><b>Accounts</b></button>
+<button id="bn-patti" onclick="show('patti')"><span>📒</span><b>Patti</b></button>
+<button onclick="document.getElementById('side').classList.toggle('open')"><span>⋮</span><b>More</b></button>
+</div>
+<div id="pdfViewer"><div class="pdfHead"><button style="background:#facc15;color:#000" onclick="closePDF()">⬅ Back</button><b id="pdfTitle" style="color:#fff;flex:1">PDF</b><button style="background:#22c55e;color:#fff" onclick="downloadCurrentPDF()">Download</button><button style="background:#3b82f6;color:#fff" onclick="printCurrentPDF()">Print / Share</button></div><iframe id="pdfFrame"></iframe></div>
+</div>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyBkFzZHJ101zWncibcNJNMDaXCLpL0UlU0",authDomain:"srt-commodities.firebaseapp.com",projectId:"srt-commodities",storageBucket:"srt-commodities.firebasestorage.app",messagingSenderId:"365682192699",appId:"1:365682192699:web:b9e3ab0ec7837add59c71e"});
 const auth=firebase.auth(),db=firebase.firestore(),docRef=db.collection("srt").doc("main");
-let S={admins:[],clients:[],vendors:[],items:["Copper","Crude Oil","Zinc","Natural Gas","Gold","Mgold","Silver","Msilver"],trades:[],brk:[],comm:[],payments:[],history:[],hideComm:false,pattiPct:10,expenses:0,pattiProfit:0,pattiLoss:0,withdrawals:[],pattiEntries:[]};
-let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="",curHist=-1,currentUser="";
+let S={admins:[],clients:[],vendors:[],items:["Copper","Crude Oil","Zinc","Natural Gas","Gold","Mgold","Silver","Msilver"],trades:[],brk:[],comm:[],payments:[],history:[],hideComm:false,pattiPct:10,expenses:0,expensesRemark:"",pattiProfit:0,pattiLoss:0,withdrawals:[],pattiEntries:[]};
+let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="",curHist=-1,currentUser="",currentPdfUrl="",currentPdfName="SRT.pdf";
 function isError(){return currentUser.toLowerCase()=="error"}
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/'/g,"\\'");
 const q2=v=>(parseFloat(v)||0).toFixed(2);
@@ -165,9 +222,9 @@ auth.onAuthStateChanged(user=>{
 });
 function startDB(){
  if(unsub)unsub();
- $("dbStatus").innerText="🔴";
- unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}if(S.pattiPct===undefined)S.pattiPct=10;if(S.expenses===undefined)S.expenses=0;if(!S.withdrawals)S.withdrawals=[];if(!S.pattiEntries)S.pattiEntries=[];S.pattiProfit=0;S.pattiLoss=0;loaded=true;migrate();$("dbStatus").innerText="🟢";render()},
- e=>{$("dbStatus").innerText="🔴";setTimeout(startDB,1500)});
+ $("dbStatus").innerText="🔴 Connecting...";
+ unsub=docRef.onSnapshot(d=>{if(d.exists){let x=d.data();Object.keys(S).forEach(k=>{if(x[k]!==undefined)S[k]=x[k]})}if(S.pattiPct===undefined)S.pattiPct=10;if(S.expenses===undefined)S.expenses=0;if(S.expensesRemark===undefined)S.expensesRemark="";if(!S.withdrawals)S.withdrawals=[];if(!S.pattiEntries)S.pattiEntries=[];S.pattiProfit=0;S.pattiLoss=0;loaded=true;migrate();$("dbStatus").innerText="🟢 Connected";render()},
+ e=>{$("dbStatus").innerText="🔴 Offline";setTimeout(startDB,1500)});
 }
 function keyOf(c){return c&&c.ids&&c.ids.length?String(sortIds(c.ids)[0]):""}
 function clientByKey(k){return S.clients.find(c=>keyOf(c)==String(k))}
@@ -179,12 +236,18 @@ function migrate(){
  S.comm.forEach(x=>{if(x.client&&!x.clientKey)x.clientKey=first[x.client]||""});
  S.trades.forEach(t=>{if(!t.clientKey)t.clientKey=first[t.c]||"";if(t.settlement===undefined)t.settlement=0});
  S.payments.forEach(p=>{if(!p.clientKey)p.clientKey=first[p.client]||""});
+ S.history.forEach(h=>{if(!h.kind)h.kind="trades";if(!h.trades)h.trades=[]});
 }
-const menus=[["dashboard","Dashboard"],["trades","Trades"],["clients","Clients"],["vendors","Vendors"],["admins","Business Admins"],["items","Items / Commodities"],["brokerage","Brokerage Settings"],["commission","Commission Settings"],["accounts","Accounts"],["patti","Patti"],["history","History"],["backup","Backup"]];
-$("menu").innerHTML=menus.map((m,i)=>`<button id="m-${m[0]}" class="${i==0?'on':''}" onclick="show('${m[0]}')">${m[1]}</button>`).join("");
+const menus=[["dashboard","Dashboard","🏠","WORKSPACE"],["trades","Trades","📊","TRADING"],["clients","Clients","👥","MASTERS"],["vendors","Vendors","🏪","MASTERS"],["admins","Business Admins","👔","ADMINISTRATION"],["items","Items / Commodities","📦","MASTERS"],["brokerage","Brokerage Settings","💹","TRADING"],["commission","Commission Settings","💸","TRADING"],["accounts","Accounts","💰","FINANCE"],["patti","Patti","📒","FINANCE"],["history","History","🕘","FINANCE"],["backup","Backup","💾","FINANCE"]];
+const menuGroups=[["WORKSPACE",["dashboard"]],["ADMINISTRATION",["admins"]],["MASTERS",["clients","vendors","items"]],["TRADING",["trades","brokerage","commission"]],["FINANCE",["accounts","patti","history","backup"]]];
+$("menu").innerHTML=menuGroups.map(g=>`<div class="sideLabel">${g[0]}</div>`+g[1].map(k=>{let m=menus.find(x=>x[0]==k);return `<button id="m-${m[0]}" class="${k=='dashboard'?'on':''}" onclick="show('${m[0]}')"><span>${m[2]}</span>${m[1]}</button>`}).join("")).join("");
 function show(n){
  if(n=="backup"&&!isError()){alert("Only ERROR Can Access");return}
- menus.forEach(m=>{$("sec-"+m[0]).style.display=m[0]==n?"block":"none";$("m-"+m[0]).classList.toggle("on",m[0]==n)});$("side").classList.remove("open");render();window.scrollTo(0,0)}
+ let m=menus.find(x=>x[0]==n);
+ if(m){$("pageLabel").innerText=m[3];$("pageTitle").innerText=m[1]}
+ menus.forEach(x=>{$("sec-"+x[0]).style.display=x[0]==n?"block":"none";let b=$("m-"+x[0]);if(b)b.classList.toggle("on",x[0]==n)});$("side").classList.remove("open");
+ ["dashboard","trades","clients","accounts","patti"].forEach(x=>{let b=$("bn-"+x);if(b)b.classList.toggle("on",x==n)});
+ render();window.scrollTo(0,0)}
 function save(){localStorage.setItem("srtNew",JSON.stringify(S));render();if(loaded)docRef.set(JSON.parse(JSON.stringify(S))).catch(()=>alert("Database Error"))}
 try{let l=JSON.parse(localStorage.getItem("srtNew")||"null");if(l)S={...S,...l}}catch(e){}
 function stl(t){return parseFloat(t.settlement)||0}
@@ -204,6 +267,11 @@ function refreshItemRows(){
  let sig=S.items.join("|");if(sig==itemsSig)return;itemsSig=sig;
  document.querySelectorAll(".itemRow .it").forEach(sel=>{let v=sel.value;let list=v&&!S.items.includes(v)?[v,...S.items]:S.items;sel.innerHTML=opts(list,"Item",v);sel.value=v});
 }
+function renderItemChips(){
+ if(!$("itemChips"))return;
+ $("itemChips").innerHTML=S.items.map(it=>`<button type="button" class="itemChip" onclick="addItemChip('${esc(it)}')">${it}</button>`).join("");
+}
+function addItemChip(it){addRow({item:it})}
 function groupedHTML(list,action,ty,histIdx){
  if(!list.length)return "No Data";
  let groups={};
@@ -230,6 +298,11 @@ function currentPatti(){
  let meta=tp+tb,pct=parseFloat(S.pattiPct)||0;
  return meta*pct/100;
 }
+function calcSummary(){
+ let tp=S.trades.reduce((s,t)=>s+t.pnl,0),tb=S.trades.reduce((s,t)=>s+t.brk,0),tc=S.trades.reduce((s,t)=>s+t.comm,0),ts=S.trades.reduce((s,t)=>s+stl(t),0);
+ let meta=tp+tb,pct=parseFloat(S.pattiPct)||0,patti=meta*pct/100,final=meta-patti,exp=parseFloat(S.expenses)||0;
+ return {totalPnl:tp,totalBrk:tb,totalComm:tc,settlement:ts,meta:meta,pattiPct:pct,patti:patti,final:final,expenses:exp,expensesRemark:S.expensesRemark||"",net:(tp-tb-tc)+ts};
+}
 function pattiTotals(){
  let profit=0,loss=0;
  (S.pattiEntries||[]).forEach(e=>{if(e.type=="Profit")profit+=parseFloat(e.amt)||0;else loss+=parseFloat(e.amt)||0});
@@ -251,9 +324,14 @@ function pattiBalance(){
  (S.withdrawals||[]).forEach(w=>{if(w.type=="Add")add+=parseFloat(w.amt)||0;else wd+=parseFloat(w.amt)||0});
  return t.profit-t.loss+add-wd;
 }
+function summaryHTML(s){
+ if(!s)return "";
+ let rows=[["Total P&L",fmt(s.totalPnl)],["Total Brokerage",fmt(s.totalBrk)],["Total Commission",fmt(s.totalComm||0)],["META",fmt(s.meta)],["Patti ("+(s.pattiPct||0)+"%)",fmt(s.patti)],["FINAL",fmt(s.final)],["Expenses",fmt(s.expenses)+(s.expensesRemark?`<br><small style="color:#facc15">${s.expensesRemark}</small>`:"")]];
+ return `<div class="grid">${rows.map(r=>`<div class="stat"><small>${r[0]}</small><b>${r[1]}</b></div>`).join("")}</div>`;
+}
 function render(){
- let tp=S.trades.reduce((s,t)=>s+t.pnl,0),tb=S.trades.reduce((s,t)=>s+t.brk,0),tc=S.trades.reduce((s,t)=>s+t.comm,0),ts=S.trades.reduce((s,t)=>s+stl(t),0),tq=S.trades.reduce((s,t)=>s+(parseFloat(t.qty)||0),0);
- let cards=[["Total Trades",S.trades.length],["Clients",S.clients.length],["Active Clients",S.clients.filter(isActive).length],["Vendors",S.vendors.length],["Commodities",S.items.length],["Total Quantity",q2(tq)],["P&L",fmt(tp)],["Brokerage",fmt(tb)],["Commission",S.hideComm?"Hidden":fmt(tc)],["Settlement",fmt(ts)],["Net",fmt((S.hideComm?tp-tb:tp-tb-tc)+ts)]];
+ let tp=S.trades.reduce((s,t)=>s+t.pnl,0),tb=S.trades.reduce((s,t)=>s+t.brk,0),tc=S.trades.reduce((s,t)=>s+t.comm,0),ts=S.trades.reduce((s,t)=>s+stl(t),0);
+ let cards=[["Clients",S.clients.length],["Active Clients",S.clients.filter(isActive).length],["Vendors",S.vendors.length],["P&L",fmt(tp)],["Brokerage",fmt(tb)],["Commission",S.hideComm?"Hidden":fmt(tc)],["Net",fmt((S.hideComm?tp-tb:tp-tb-tc)+ts)]];
  $("stats").innerHTML=cards.map(c=>`<div class="stat"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
  let aw="";S.admins.forEach(a=>{let l=S.trades.filter(t=>t.admin==a);let n=l.reduce((s,t)=>s+net(t),0);aw+=`<div class="chip"><span>${a}</span><b class="${n>=0?'green':'red'}">${fmt(n)}</b></div>`});
  $("adminWise").innerHTML=aw||"No Data";
@@ -264,8 +342,9 @@ function render(){
  if(document.activeElement!==$("pattiPctInput"))$("pattiPctInput").value=pct;
  let exp=parseFloat(S.expenses)||0;
  let srtVal=tb-tc-exp;
- $("srtGrid").innerHTML=[["Total Brokerage",fmt(tb)],["Total Commission",fmt(tc)],["Expenses",fmt(exp)],["SRT",fmt(srtVal)]].map(c=>`<div class="stat"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
+ $("srtGrid").innerHTML=[["Total Brokerage",fmt(tb)],["Total Commission",fmt(tc)],["Expenses",fmt(exp)+(S.expensesRemark?`<br><small style="color:#facc15">${S.expensesRemark}</small>`:"")],["SRT",fmt(srtVal)]].map(c=>`<div class="stat"><small>${c[0]}</small><b>${c[1]}</b></div>`).join("");
  if(document.activeElement!==$("expensesInput"))$("expensesInput").value=exp||"";
+ if(document.activeElement!==$("expensesRemarkInput"))$("expensesRemarkInput").value=S.expensesRemark||"";
  let share=srtVal/3;
  let top3=S.admins.slice(0,3);
  $("srtAdminGrid").innerHTML=top3.map(a=>`<div class="stat"><small>${a}</small><b>${fmt(share)}</b></div>`).join("");
@@ -296,13 +375,21 @@ function render(){
  $("hideComm").checked=!!S.hideComm;
  document.querySelectorAll(".commCol").forEach(e=>e.style.display=S.hideComm?"none":"");
  $("tradeList").innerHTML=groupedHTML(filtered(),true,"report");
- refreshItemRows();renderBrkBoxes();renderLists();renderAccounts();renderHistory();
- if(curHist>=0&&S.history[curHist]){let h=S.history[curHist];$("historyDetail").innerHTML=`<h3>${h.date}</h3><button class="small del" onclick="delHistory(${curHist})">Delete Full History</button> ${groupedHTML(h.trades,false,"report",curHist)}<button class="btn pdf" onclick="printPDF('${esc(h.date)}',S.history[${curHist}].trades,false)">PDF</button>`}
+ refreshItemRows();renderItemChips();renderBrkBoxes();renderLists();renderAccounts();renderHistory();
+ if(curHist>=0&&S.history[curHist]){
+  let h=S.history[curHist];
+  if(h.kind=="final"){
+   $("historyDetail").innerHTML=`<h3>${h.date} — Final</h3><button class="small del" onclick="delHistory(${curHist})">Delete Final History</button> ${summaryHTML(h.summary)}<button class="btn pdf" onclick="printFinalPDF(${curHist})">PDF</button>`;
+  }else{
+   $("historyDetail").innerHTML=`<h3>${h.date} — Trades</h3><button class="small del" onclick="delHistory(${curHist})">Delete Full History</button> ${groupedHTML(h.trades,false,"report",curHist)}<button class="btn pdf" onclick="printPDF('${esc(h.date)} - Trades',S.history[${curHist}].trades,false)">PDF</button>`;
+  }
+ }
  else if(curHist>=0){curHist=-1;$("historyDetail").innerHTML=""}
  renderCmBoxes();
 }
 function updatePatti(v){S.pattiPct=parseFloat(v)||0;save()}
 function updateExpenses(v){S.expenses=parseFloat(v)||0;save()}
+function updateExpensesRemark(v){S.expensesRemark=(v||"").trim();save()}
 function saveWithdrawal(type){
  let amt=parseFloat($("wAmt").value);
  if(isNaN(amt)||amt<=0)return alert("Amount");
@@ -444,26 +531,30 @@ function editComm(i){$("cmVendor").value=S.comm[i].vendor;$("cmClient").value=S.
 function brkPer(k,it){let f=S.brk.find(x=>String(x.clientKey)==String(k)&&x.item==it);return f?f.amt:null}
 function commPer(v,it,k){let f=S.comm.find(x=>x.vendor==v&&x.item==it&&String(x.clientKey||"")==String(k))||S.comm.find(x=>x.vendor==v&&x.item==it&&!x.clientKey);return f?f.amt:null}
 function addRow(p){
+ if(!p||!p.item)return;
  let d=document.createElement("div");d.className="itemRow";
- let list=p&&p.item&&!S.items.includes(p.item)?[p.item,...S.items]:S.items;
+ let list=S.items.includes(p.item)?S.items:[p.item,...S.items];
  let h=`<button class="small del" style="float:right" onclick="this.parentElement.remove();total()">Delete</button>`;
- h+=`<select class="it" onchange="autoRow(this.parentElement)" autocomplete="off">`+opts(list,"Item",p?p.item:"")+`</select>`;
- h+=`<input class="qty" type="number" placeholder="Qty / Lot" autocomplete="off" value="${p?p.qty||"":""}" oninput="autoRow(this.parentElement)">`;
- h+=`<input class="pnl" type="number" placeholder="P&L" autocomplete="off" value="${p?p.pnl:""}" oninput="total()">`;
- h+=`<input class="brk" type="number" placeholder="Brokerage" autocomplete="off" value="${p?p.brk:""}" oninput="total()">`;
- h+=`<input class="comm" type="number" placeholder="Commission" autocomplete="off" value="${p?p.comm:""}" oninput="total()">`;
- d.innerHTML=h;$("itemRows").appendChild(d);itemsSig=S.items.join("|");
- if(!p)autoRow(d);total();
+ h+=`<div class="itemLabel">${p.item}</div><select class="it" style="display:none" onchange="autoRow(this.parentElement)" autocomplete="off">`+opts(list,"Item",p.item)+`</select>`;
+ h+=`<input class="qty" type="number" placeholder="Qty / Lot" autocomplete="off" value="${p.qty||""}" oninput="autoRow(this.parentElement)">`;
+ h+=`<input class="pnl" type="number" placeholder="P&L" autocomplete="off" value="${p.pnl||""}" oninput="total()">`;
+ h+=`<input class="brk" type="number" placeholder="Brokerage" autocomplete="off" value="${p.brk||""}" oninput="total()">`;
+ h+=`<input class="comm" type="number" placeholder="Commission" autocomplete="off" value="${p.comm||""}" oninput="total()">`;
+ d.innerHTML=h;
+ let box=$("itemRows");
+ if(box.firstChild)box.insertBefore(d,box.firstChild);else box.appendChild(d);
+ itemsSig=S.items.join("|");
+ let sel=d.querySelector(".it");sel.value=p.item;autoRow(d);total();
 }
-function autoRow(r){let it=r.querySelector(".it").value,q=parseFloat(r.querySelector(".qty").value)||0;if(!it)return;let b=brkPer($("tClient").value,it),c=commPer($("tVendor").value,it,$("tClient").value);r.querySelector(".brk").value=b==null?"":(q>0?b*q:b);r.querySelector(".comm").value=c==null?"":(q>0?c*q:c);total()}
+function autoRow(r){let it=r.querySelector(".it").value,q=parseFloat(r.querySelector(".qty").value)||0;if(!it)return;let b=brkPer($("tClient").value,it),c=commPer($("tVendor").value,it,$("tClient").value);r.querySelector(".brk").value=b==null?"":(q>0?b*q:0);r.querySelector(".comm").value=c==null?"":(q>0?c*q:0);total()}
 function autoAll(){document.querySelectorAll(".itemRow").forEach(autoRow)}
 function total(){let p=0,b=0,c=0;document.querySelectorAll(".itemRow").forEach(r=>{p+=parseFloat(r.querySelector(".pnl").value)||0;b+=parseFloat(r.querySelector(".brk").value)||0;c+=parseFloat(r.querySelector(".comm").value)||0});let s=parseFloat($("tSettlement").value)||0;$("multiTotal").innerText=`P&L ₹${p.toFixed(0)} | Brokerage ₹${b.toFixed(0)} | Commission ₹${c.toFixed(0)} | Settlement ₹${s.toFixed(0)} | Net ₹${((S.hideComm?p-b:p-b-c)+s).toFixed(0)}`}
-function resetRows(){$("itemRows").innerHTML="";$("tSettlement").value="";addRow()}
+function resetRows(){$("itemRows").innerHTML="";$("tSettlement").value="";total()}
 function saveTrade(){
  let admin=$("tAdmin").value||"-",k=$("tClient").value,v=$("tVendor").value||"-";
  let cl=clientByKey(k),c=cl?cl.name:"Self",cid=cl?keyOf(cl):"";
  let settlement=parseFloat($("tSettlement").value)||0;
- let rows=[...document.querySelectorAll(".itemRow")].map(r=>({item:r.querySelector(".it").value,qty:r.querySelector(".qty").value,pnl:parseFloat(r.querySelector(".pnl").value)||0,brk:parseFloat(r.querySelector(".brk").value)||0,comm:parseFloat(r.querySelector(".comm").value)||0})).filter(x=>x.item);
+ let rows=[...document.querySelectorAll(".itemRow")].map(r=>({item:r.querySelector(".it").value,qty:r.querySelector(".qty").value,pnl:parseFloat(r.querySelector(".pnl").value)||0,brk:parseFloat(r.querySelector(".brk").value)||0,comm:parseFloat(r.querySelector(".comm").value)||0})).filter(x=>x.item&&((parseFloat(x.qty)||0)!==0||x.pnl!==0));
  if(!rows.length)return alert("Item");
  if(editTrade){let t=S.trades.find(x=>x.id==editTrade);Object.assign(t,{admin,c,clientKey:cl?k:"",clientId:cid,v,settlement,...rows[0]});cancelEdit()}
  else rows.forEach((r,i)=>S.trades.push({id:Date.now()+Math.random()*100000,admin,c,clientKey:cl?k:"",clientId:cid,v,settlement:i==0?settlement:0,...r}));
@@ -492,6 +583,28 @@ function renderAccounts(){
  $("accSummary").innerHTML=`<div class="grid"><div class="stat"><small>Trades</small><b>${l.length}</b></div><div class="stat"><small>P&L</small><b>${fmt(p)}</b></div><div class="stat"><small>Brokerage</small><b>${fmt(b)}</b></div><div class="stat"><small>Commission</small><b>${S.hideComm?"Hidden":fmt(c)}</b></div><div class="stat"><small>Settlement</small><b>${fmt(st)}</b></div><div class="stat"><small>Net</small><b>${fmt(n)}</b></div></div>`;
  $("accList").innerHTML=groupedHTML(l,false,ty);
 }
+function closePDF(){$("pdfViewer").style.display="none";if(currentPdfUrl)URL.revokeObjectURL(currentPdfUrl);currentPdfUrl="";}
+function printCurrentPDF(){let f=$("pdfFrame");if(f&&f.contentWindow)f.contentWindow.print();}
+function downloadCurrentPDF(){if(!currentPdfUrl)return;let a=document.createElement("a");a.href=currentPdfUrl;a.download=currentPdfName;a.click();}
+function openPDFDoc(title,html){
+ if(currentPdfUrl)URL.revokeObjectURL(currentPdfUrl);
+ currentPdfUrl=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+ currentPdfName=title.replace(/[^a-z0-9]/gi,"_")+".html";
+ $("pdfTitle").innerText=title;
+ $("pdfFrame").src=currentPdfUrl;
+ $("pdfViewer").style.display="flex";
+}
+function printFinalPDF(i){
+ let h=S.history[i];if(!h||!h.summary)return alert("No Data");
+ let s=h.summary;
+ let rows=[["Total P&L",fmt(s.totalPnl)],["Total Brokerage",fmt(s.totalBrk)],["Total Commission",fmt(s.totalComm||0)],["META",fmt(s.meta)],["Patti ("+(s.pattiPct||0)+"%)",fmt(s.patti)],["FINAL",fmt(s.final)],["Expenses",fmt(s.expenses)]];
+ let html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Final - ${h.date}</title><style>body{font-family:Arial;padding:20px}h1,h2,p{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:10px;text-align:center}.box{display:flex;gap:10px;flex-wrap:wrap}.box div{flex:1;border:1px solid #000;padding:12px;text-align:center}</style></head><body>`;
+ html+=`<h1>SRT COMMODITIES</h1><h2>Final — ${h.date}</h2><p>${h.time||""}</p>`;
+ html+=`<div class="box">${rows.map(r=>`<div>${r[0]}<br><b>${r[1]}</b></div>`).join("")}</div><br><table><tr><th>Item</th><th>Amount</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>`;
+ if(s.expensesRemark)html+=`<p>Expense Remark: ${s.expensesRemark}</p>`;
+ html+=`</body></html>`;
+ openPDFDoc("Final - "+h.date,html);
+}
 function printPDF(title,list,isClient,ty){
  if(!list.length)return alert("No Data");
  let p=list.reduce((s,t)=>s+t.pnl,0),b=list.reduce((s,t)=>s+t.brk,0),c=list.reduce((s,t)=>s+t.comm,0),st=list.reduce((s,t)=>s+stl(t),0);
@@ -510,33 +623,48 @@ function printPDF(title,list,isClient,ty){
  let box=`<div>P&L<br><b>${fmt(p)}</b></div><div>Brokerage<br><b>${fmt(b)}</b></div>`;
  if(!isClient&&!S.hideComm)box+=`<div>Commission<br><b>${fmt(c)}</b></div>`;
  box+=`<div>Settlement<br><b>${fmt(st)}</b></div><div>Net<br><b>${fmt(n)}</b></div>`;
- let w=window.open("","_blank");
- let html=`<html><head><title>${title}</title><style>body{font-family:Arial;padding:20px}h1,h2,p{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:8px;text-align:center}.box{display:flex;gap:10px;flex-wrap:wrap}.box div{flex:1;border:1px solid #000;padding:12px;text-align:center}</style></head><body>`;
+ let html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:Arial;padding:20px}h1,h2,p{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #000;padding:8px;text-align:center}.box{display:flex;gap:10px;flex-wrap:wrap}.box div{flex:1;border:1px solid #000;padding:12px;text-align:center}</style></head><body>`;
  html+=`<h1>SRT COMMODITIES</h1><h2>${title}</h2><p>${new Date().toLocaleDateString("en-IN")}</p>`;
- html+=`<div class="box">${box}</div><br><table>${head}${rows}</table>`;
- html+=`<script>setTimeout(()=>print(),400)<\/script></body></html>`;
- w.document.write(html);w.document.close();
+ html+=`<div class="box">${box}</div><br><table>${head}${rows}</table></body></html>`;
+ openPDFDoc(title,html);
 }
 function clientPDF(k){let c=clientByKey(k);printPDF(c?label(c):"Client",S.trades.filter(t=>String(t.clientKey)==String(k)),true)}
 function personPDF(ty,name){let l=S.trades.filter(t=>ty=="admin"?t.admin==name:ty=="vendor"?t.v==name:false);printPDF(name,l,false,ty)}
 function accPDF(){let ty=$("accType").value;if(ty=="client")clientPDF($("accName").value);else printPDF($("accName").value||"Accounts",accTrades(),false,ty)}
 function saturday(){let d=new Date();if(d.getDay()==0)d.setDate(d.getDate()-1);else if(d.getDay()!=6)d.setDate(d.getDate()-((d.getDay()+1)%7));return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})+" (Saturday)"}
-function archiveNow(){if(!isError())return alert("Only ERROR Can Access");if(!S.trades.length)return alert("No Data");if(!confirm("Archive?"))return;let lab=prompt("Date",saturday());if(lab==null)return;applyPattiToTotals(lab);S.history.unshift({date:lab,time:new Date().toLocaleString("en-IN"),trades:JSON.parse(JSON.stringify(S.trades))});S.trades=[];S.expenses=0;S.pattiPct=10;save();alert("Saved")}
+function archiveNow(){
+ if(!isError())return alert("Only ERROR Can Access");
+ if(!S.trades.length)return alert("No Data");
+ if(!confirm("Archive?"))return;
+ let lab=prompt("Date",saturday());if(lab==null)return;
+ let summary=calcSummary();
+ let timeNow=new Date().toLocaleString("en-IN");
+ applyPattiToTotals(lab);
+ S.history.unshift({date:lab,time:timeNow,kind:"final",trades:[],summary:JSON.parse(JSON.stringify(summary))});
+ S.history.unshift({date:lab,time:timeNow,kind:"trades",trades:JSON.parse(JSON.stringify(S.trades)),summary:null});
+ S.trades=[];S.expenses=0;S.expensesRemark="";S.pattiPct=10;save();alert("Saved — 2 History ban gayi: Trades + Final");
+}
 function renderHistory(){
  let h="";
  S.history.forEach((x,i)=>{
-  let p=x.trades.reduce((s,t)=>s+t.pnl,0);
-  h+=`<div class="chip"><span>${x.date}<br><small>${x.trades.length} Trades | P&L ${fmt(p)}</small></span><span>`;
+  let kind=x.kind||"trades";
+  if(kind=="final"){
+   let s=x.summary||{};
+   h+=`<div class="chip"><span><span class="badge blue">FINAL</span> ${x.date}<br><small>FINAL ${fmt(s.final||0)} | P&L ${fmt(s.totalPnl||0)} | Brokerage ${fmt(s.totalBrk||0)} | Commission ${fmt(s.totalComm||0)}</small></span><span>`;
+  }else{
+   let p=(x.trades||[]).reduce((s,t)=>s+t.pnl,0);
+   h+=`<div class="chip"><span><span class="badge">TRADES</span> ${x.date}<br><small>${(x.trades||[]).length} Trades | P&L ${fmt(p)}</small></span><span>`;
+  }
   h+=`<button class="small pdf" onclick="viewHistory(${i})">View</button>`;
   h+=`<button class="small del" onclick="delHistory(${i})">Delete</button></span></div>`;
  });
  $("historyList").innerHTML=h||"No Data";
 }
 function viewHistory(i){curHist=i;render()}
-function delHistory(i){if(!isError())return alert("Only ERROR Can Access");if(confirm("Delete Full History?")){S.history.splice(i,1);if(curHist==i)curHist=-1;if(curHist>i)curHist--;save()}}
+function delHistory(i){if(!isError())return alert("Only ERROR Can Access");if(confirm("Delete This History?")){S.history.splice(i,1);if(curHist==i)curHist=-1;if(curHist>i)curHist--;save()}}
 function delHistoryTrade(hi,tid){if(!isError())return alert("Only ERROR Can Access");if(confirm("Delete this trade from History?")){S.history[hi].trades=S.history[hi].trades.filter(t=>t.id!=tid);save()}}
 function exportData(){if(!isError())return alert("Only ERROR Can Access");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="SRT-Backup.json";a.click()}
 function importData(inp){if(!isError())return alert("Only ERROR Can Access");let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{try{S={...S,...JSON.parse(e.target.result)};migrate();save();alert("Saved")}catch(x){alert("Error")}};r.readAsText(f)}
-function resetTrades(){if(!isError())return alert("Only ERROR Can Access");if(!S.trades.length)return alert("No Trades");if(prompt("Type RESET")==="RESET"){applyPattiToTotals(new Date().toLocaleDateString("en-IN"));S.trades=[];S.expenses=0;S.pattiPct=10;save();alert("Trades Reset")}}
+function resetTrades(){if(!isError())return alert("Only ERROR Can Access");if(!S.trades.length)return alert("No Trades");if(prompt("Type RESET")==="RESET"){applyPattiToTotals(new Date().toLocaleDateString("en-IN"));S.trades=[];S.expenses=0;S.expensesRemark="";S.pattiPct=10;save();alert("Trades Reset")}}
 resetRows();render();
 </script></body></html>
