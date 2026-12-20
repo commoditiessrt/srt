@@ -6,13 +6,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 :root{--bg:#070b14;--bg2:#0b1220;--card:#111a2e;--card2:#0e1628;--line:rgba(255,255,255,.08);--mut:#8b96ad;--mut2:#5d6a84;--txt:#eef2f8;--yel:#facc15;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--r:16px}
-*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}html,body{overscroll-behavior:none;overflow-x:hidden}body{margin:0;background:radial-gradient(900px 500px at 20% -10%,rgba(250,204,21,.12),transparent 60%),radial-gradient(800px 500px at 90% 0%,rgba(59,130,246,.13),transparent 60%),var(--bg);color:var(--txt);min-height:100vh}
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}html{scroll-behavior:smooth;touch-action:auto}html,body{overscroll-behavior:auto;overflow-x:clip}body{margin:0;background:radial-gradient(900px 500px at 20% -10%,rgba(250,204,21,.12),transparent 60%),radial-gradient(800px 500px at 90% 0%,rgba(59,130,246,.13),transparent 60%),var(--bg);color:var(--txt);min-height:100vh;touch-action:pan-x pan-y}
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#2a3650;border-radius:99px}
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
 .loginBox{background:linear-gradient(180deg,#141f38,#0d1426);padding:28px 24px;border-radius:20px;width:100%;max-width:380px;text-align:center;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5)}
 .loginBox h1{color:var(--yel);font-size:23px;letter-spacing:.5px;margin:6px 0}.loginBox p{color:var(--mut);font-size:12px}
 #app{display:none;min-height:100vh}
-#side{width:250px;background:linear-gradient(180deg,#0d1526,#080e1c);padding:18px 12px 12px;position:fixed;left:0;top:0;bottom:0;overflow:auto;z-index:50;border-right:1px solid var(--line)}
+#side{width:250px;background:linear-gradient(180deg,#0d1526,#080e1c);padding:18px 12px 12px;position:fixed;left:0;top:0;bottom:0;overflow:auto;z-index:50;border-right:1px solid var(--line);touch-action:pan-y}
 .logo{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .logoIcon{width:38px;height:38px;border-radius:11px;background:var(--yel);display:grid;place-items:center;font-size:19px;font-weight:900;color:#000;flex-shrink:0}
 .logo b{font-size:16px;letter-spacing:.3px;line-height:1}.logo small{display:block;color:var(--mut);font-size:9px;letter-spacing:2px;font-weight:700;margin-top:3px}
@@ -22,7 +22,7 @@
 #side button:hover{background:rgba(255,255,255,.06);color:#fff}
 #side button.on{background:var(--yel);color:#000;font-weight:800}
 #dbStatus{font-size:11px;margin:0 8px 8px;color:var(--mut)}
-#main{margin-left:250px;padding:22px 24px 26px;width:calc(100% - 250px);min-height:100vh}
+#main{margin-left:250px;padding:22px 24px 26px;width:calc(100% - 250px);min-height:100vh;overflow:visible;touch-action:pan-y}
 #topbar{display:none}
 #pageHead{margin:2px 0 18px}
 #pageLabel{font-size:10px;letter-spacing:2.5px;color:var(--yel);font-weight:800}
@@ -578,7 +578,7 @@ function renderAccounts(){
  $("accList").innerHTML=groupedHTML(l,false,ty);
 }
 function pdfToolbar(title){
- return `<div class="toolbar" style="position:sticky;top:0;background:#0a0a0a;padding:10px;display:flex;gap:8px;align-items:center;z-index:99"><button onclick="window.close();history.back()" style="background:#facc15;color:#000;border:0;border-radius:8px;padding:10px 12px;font-weight:bold;white-space:nowrap">⬅ Back</button><b style="color:#fff;flex:1;text-align:center;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${title}</b><button onclick="window.print()" style="background:#22c55e;color:#fff;border:0;border-radius:8px;padding:10px 12px;font-weight:bold;white-space:nowrap">🖨️ Print / Save as PDF</button></div>`;
+ return `<div class="toolbar" style="position:sticky;top:0;background:#0a0a0a;padding:10px;display:flex;gap:8px;align-items:center;z-index:99"><button onclick="window.close();history.back()" style="background:#facc15;color:#000;border:0;border-radius:8px;padding:10px 12px;font-weight:bold;white-space:nowrap">Back</button><b style="color:#fff;flex:1;text-align:center;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${title}</b><button onclick="window.print()" style="background:#22c55e;color:#fff;border:0;border-radius:8px;padding:10px 12px;font-weight:bold;white-space:nowrap">Download / Print</button></div>`;
 }
 function openPDFDoc(title,html){
  let url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
