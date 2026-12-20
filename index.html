@@ -36,7 +36,7 @@
 .stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--yel)}
 .stat small{color:var(--mut);font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
 .stat b{display:block;font-size:20px;margin-top:7px;color:#fff;letter-spacing:-.3px}
-input,select{width:100%;padding:11px 12px;margin:6px 0;border-radius:11px;border:1px solid var(--line);font-size:13.5px;background:#0b1324;color:#fff;outline:none}
+input,select{width:100%;padding:11px 12px;margin:6px 0;border-radius:11px;border:1px solid var(--line);font-size:16px;background:#0b1324;color:#fff;outline:none}
 input:focus,select:focus{border-color:var(--yel);box-shadow:0 0 0 3px rgba(250,204,21,.12)}
 input::placeholder{color:#64748b}select option{background:#0b1324;color:#fff}
 .search{border:1px solid var(--line);background:#0b1324}
@@ -589,9 +589,14 @@ function printCurrentPDF(){downloadCurrentPDF()}
 async function downloadCurrentPDF(){
  if(!currentPdfHtml) return;
  let name=currentPdfName.replace(".html",".pdf");
- let el=document.createElement("div"); el.innerHTML=currentPdfHtml;
+ let tmp=document.createElement("div");
+ tmp.style.cssText="position:fixed;top:0;left:0;width:100%;background:#fff;z-index:9999;opacity:1;pointer-events:none;";
+ tmp.innerHTML=currentPdfHtml;
+ document.body.appendChild(tmp);
+ await new Promise(r=>setTimeout(r,300));
  try{
-  let blob=await html2pdf().from(el).set({filename:name,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2},jsPDF:{format:'a4'}}).output('blob');
+  let blob=await html2pdf().from(tmp).set({filename:name,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true},jsPDF:{format:'a4'}}).output('blob');
+  tmp.remove();
   let file=new File([blob],name,{type:'application/pdf'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    try{await navigator.share({files:[file],title:'SRT COMMODITIES'});return;}catch(e){}
@@ -599,7 +604,7 @@ async function downloadCurrentPDF(){
   let url=URL.createObjectURL(blob);
   let a=document.createElement("a"); a.href=url; a.download=name; a.click();
   setTimeout(()=>URL.revokeObjectURL(url),2000);
- }catch(e){ alert("PDF Error - Please Try Again"); }
+ }catch(e){ tmp.remove(); alert("PDF Error - Please Try Again"); }
 }
 function openPDFDoc(title,html){
  if(currentPdfUrl)URL.revokeObjectURL(currentPdfUrl);
