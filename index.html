@@ -434,10 +434,10 @@ function renderLists(){
  S.vendors.forEach((v,i)=>{if(has(v,qv))h+=`<div class="chip"><span>${v}</span><span><button class="small pdf" onclick="personPDF('vendor','${esc(v)}')">PDF</button><button class="small edit" onclick="editV(${i})">Edit</button><button class="small del" onclick="delV(${i})">Delete</button></span></div>`});
  $("vendorList").innerHTML=h||"No Data";
  h="";
- S.admins.forEach((v,i)=>{if(has(v,qa))h+=`<div class="chip"><span>${v}</span><span><button class="small pdf" onclick="personPDF('admin','${esc(v)}')">PDF</button><button class="small edit" onclick="editA(${i})">Edit</button><button class="small del" onclick="delA(${i})">Delete</button></span></div>`});
+ S.admins.forEach((v,i)=>{if(has(v,qa))h+=`<div class="chip"><span>${v}</span><span><button class="small pdf" onclick="personPDF('admin','${esc(v)}')">PDF</button><button class="small edit" onclick="editA(${i})">Edit</button>${isError()?`<button class="small del" onclick="delA(${i})">Delete</button>`:""}</span></div>`});
  $("adminList").innerHTML=h||"No Data";
  h="";
- S.items.forEach((v,i)=>{if(has(v,qi))h+=`<div class="chip"><span>${v}</span><span><button class="small edit" onclick="editI(${i})">Edit</button><button class="small del" onclick="editI(${i})">Edit</button><button class="small del" onclick="delI(${i})">Delete</button></span></div>`});
+ S.items.forEach((v,i)=>{if(has(v,qi))h+=`<div class="chip"><span>${v}</span><span><button class="small edit" onclick="editI(${i})">Edit</button><button class="small del" onclick="delI(${i})">Delete</button></span></div>`});
  $("itemList").innerHTML=h||"No Data";
  keep("bClient",clientOpts("Client"));keep("bItem",opts(S.items,"Item"));
  keep("cmVendor",opts(S.vendors,"Vendor"));keep("cmClient",clientOpts("Client"));
@@ -523,7 +523,7 @@ function saveClient(){
 }
 function editC(i){editClient=i;$("cName").value=S.clients[i].name;$("cIds").value=sortIds(S.clients[i].ids||[]).join(",");$("cRemark").value=S.clients[i].remark||"";$("cancelClient").style.display="block";document.querySelectorAll(".brkBox").forEach(x=>x.value="");renderBrkBoxes(true);show("clients");window.scrollTo(0,0)}
 function clearClient(){editClient=-1;$("cName").value="";$("cIds").value="";$("cRemark").value="";$("cancelClient").style.display="none";document.querySelectorAll(".brkBox").forEach(x=>x.value="");renderBrkBoxes(true)}
-function delC(i){if(confirm("Delete?")){let k=keyOf(S.clients[i]);if(S.clientVendor)S.clientVendor[k]=undefined;delete S.clientVendor[k];S.clients.splice(i,1);S.brk=S.brk.filter(x=>String(x.clientKey)!=k);save()}}
+function delC(i){if(confirm("Delete?")){let k=keyOf(S.clients[i]);if(S.clientVendor)delete S.clientVendor[k];S.clients.splice(i,1);S.brk=S.brk.filter(x=>String(x.clientKey)!=k);save()}}
 function saveVendor(){let n=$("vName").value.trim();if(!n)return alert("Name");let old=editVendor>=0?S.vendors[editVendor]:null;if(editVendor>=0)S.vendors[editVendor]=n;else S.vendors.push(n);if(old&&old!=n){S.trades.forEach(t=>{if(t.v==old)t.v=n});S.comm.forEach(x=>{if(x.vendor==old)x.vendor=n});Object.keys(S.clientVendor||{}).forEach(k=>{if(S.clientVendor[k]==old)S.clientVendor[k]=n})}clearVendor();save()}
 function editV(i){editVendor=i;$("vName").value=S.vendors[i];$("cancelVendor").style.display="block"}
 function clearVendor(){editVendor=-1;$("vName").value="";$("cancelVendor").style.display="none"}
@@ -531,7 +531,7 @@ function delV(i){if(confirm("Delete?")){S.vendors.splice(i,1);save()}}
 function saveAdmin(){let n=$("aName").value.trim();if(!n)return alert("Name");let old=editAdmin>=0?S.admins[editAdmin]:null;if(editAdmin>=0)S.admins[editAdmin]=n;else S.admins.push(n);if(old&&old!=n)S.trades.forEach(t=>{if(t.admin==old)t.admin=n});clearAdmin();save()}
 function editA(i){editAdmin=i;$("aName").value=S.admins[i];$("cancelAdmin").style.display="block"}
 function clearAdmin(){editAdmin=-1;$("aName").value="";$("cancelAdmin").style.display="none"}
-function delA(i){if(confirm("Delete?")){S.admins.splice(i,1);save()}}
+function delA(i){if(!isError())return alert("Only ERROR Can Delete");if(confirm("Delete?")){S.admins.splice(i,1);save()}}
 function saveItem(){let n=$("iName").value.trim();if(!n)return alert("Name");if(S.items.some((x,i)=>i!=editItem&&x.toLowerCase()==n.toLowerCase()))return alert("Already Added");let old=editItem>=0?S.items[editItem]:null;if(editItem>=0)S.items[editItem]=n;else S.items.push(n);if(old&&old!=n){S.trades.forEach(t=>{if(t.item==old)t.item=n});S.brk.forEach(x=>{if(x.item==old)x.item=n});S.comm.forEach(x=>{if(x.item==old)x.item=n})}clearItem();save()}
 function editI(i){editItem=i;$("iName").value=S.items[i];$("cancelItem").style.display="block"}
 function clearItem(){editItem=-1;$("iName").value="";$("cancelItem").style.display="none"}
