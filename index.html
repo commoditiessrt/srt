@@ -4,6 +4,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{--bg:#070b14;--bg2:#0b1220;--card:#111a2e;--card2:#0e1628;--line:rgba(255,255,255,.08);--mut:#8b96ad;--mut2:#5d6a84;--txt:#eef2f8;--yel:#facc15;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--r:16px}
 *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}html{scroll-behavior:smooth;touch-action:auto}html,body{overscroll-behavior:auto;overflow-x:clip}body{margin:0;background:radial-gradient(900px 500px at 20% -10%,rgba(250,204,21,.12),transparent 60%),radial-gradient(800px 500px at 90% 0%,rgba(59,130,246,.13),transparent 60%),var(--bg);color:var(--txt);min-height:100vh;touch-action:pan-x pan-y}
@@ -75,6 +76,8 @@ input:-webkit-autofill{-webkit-text-fill-color:#fff !important;-webkit-box-shado
 .sectionTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:13px}
 .sectionTop h3{font-size:17px;margin:0}
 .groupPdfBtn{padding:11px 16px !important;font-size:13px !important;border-radius:10px !important}
+.pdfPreview{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.35);border-radius:12px;padding:12px;margin-top:10px;font-size:13px}
+.pdfPreviewRow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
 @media(max-width:760px){
 #side{width:264px;left:-278px;box-shadow:4px 0 30px rgba(0,0,0,.7);padding-top:10px}
 #side.open{left:0}
@@ -119,6 +122,7 @@ input:-webkit-autofill{-webkit-text-fill-color:#fff !important;-webkit-box-shado
 <input id="tSettlement" type="number" placeholder="Settlement" autocomplete="off" oninput="total()">
 <p id="multiTotal" style="font-weight:800;font-size:13px"></p><button class="btn" onclick="saveTrade()">Save Trade</button>
 <button class="btn" id="cancelTrade" style="display:none;background:#94a3b8" onclick="cancelEdit()">Cancel</button>
+<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><label>PDF Upload (Secondary Option)</label><button class="btn pdf" onclick="document.getElementById('pdfFile').click()">Upload PDF</button><input type="file" id="pdfFile" accept=".pdf" style="display:none" onchange="handlePDFUpload(this)"><div id="pdfPreview"></div></div>
 <div id="itemChips"></div>
 <div id="itemRows"></div>
 </div>
@@ -191,7 +195,7 @@ input:-webkit-autofill{-webkit-text-fill-color:#fff !important;-webkit-box-shado
 firebase.initializeApp({apiKey:"AIzaSyBkFzZHJ101zWncibcNJNMDaXCLpL0UlU0",authDomain:"srt-commodities.firebaseapp.com",projectId:"srt-commodities",storageBucket:"srt-commodities.firebasestorage.app",messagingSenderId:"365682192699",appId:"1:365682192699:web:b9e3ab0ec7837add59c71e"});
 const auth=firebase.auth(),db=firebase.firestore(),docRef=db.collection("srt").doc("main");
 let S={admins:[],clients:[],vendors:[],items:["Copper","Crude Oil","Zinc","Natural Gas","Gold","Mgold","Silver","Msilver"],trades:[],brk:[],comm:[],payments:[],history:[],hideComm:false,pattiPct:10,expenses:0,expensesRemark:"",pattiProfit:0,pattiLoss:0,withdrawals:[],pattiEntries:[],clientVendor:{}};
-let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="",curHist=-1,currentUser="";
+let editTrade=null,editClient=-1,editVendor=-1,editAdmin=-1,editItem=-1,editPay=-1,loaded=false,started=false,unsub=null,itemsSig="",brkSig="",curHist=-1,currentUser="",pdfParsed=[];
 function isError(){return currentUser.toLowerCase()=="error"}
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/'/g,"\\'");
 const q2=v=>(parseFloat(v)||0).toFixed(2);
@@ -510,7 +514,7 @@ function saveCommAll(){
   let idx=S.comm.findIndex(y=>y.vendor==v&&String(y.clientKey||"")==String(k)&&y.item==it);
   if(val===""){if(idx>=0)S.comm.splice(idx,1);return}
   let amt=parseFloat(val)||0;
-  if(idx>=0){S.comm[idx].amt=amt;S.comm[idx].client=c?c.name:""}
+  if(idx>=0){S.comm[idx].amt=perLot;S.comm[idx].client=c?c.name:""}
   else S.comm.push({vendor:v,client:c?c.name:"",clientKey:k,item:it,amt});
  });
  save();autoAll();alert("Saved");
@@ -697,5 +701,122 @@ function delHistoryTrade(hi,tid){if(!isError())return alert("Only ERROR Can Acce
 function exportData(){if(!isError())return alert("Only ERROR Can Access");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="SRT-Backup.json";a.click()}
 function importData(inp){if(!isError())return alert("Only ERROR Can Access");let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{try{S={...S,...JSON.parse(e.target.result)};migrate();save();alert("Saved")}catch(x){alert("Error")}};r.readAsText(f)}
 function resetTrades(){if(!isError())return alert("Only ERROR Can Access");if(!S.trades.length)return alert("No Trades");if(prompt("Type RESET")==="RESET"){applyPattiToTotals(new Date().toLocaleDateString("en-IN"));S.trades=[];S.expenses=0;S.expensesRemark="";S.pattiPct=10;save();alert("Trades Reset")}}
+function mapPdfItem(raw){
+ let u=String(raw||"").toUpperCase().replace(/[^A-Z]/g,"");
+ if(u.startsWith("SILVERM"))return "Msilver";
+ if(u.startsWith("SILVER"))return "Silver";
+ if(u.startsWith("GOLDM"))return "Mgold";
+ if(u.startsWith("GOLD"))return "Gold";
+ if(u.startsWith("CRUDEOIL")||u.startsWith("CRUDE"))return "Crude Oil";
+ if(u.startsWith("COPPER"))return "Copper";
+ if(u.startsWith("NATURALGAS")||u.startsWith("NATURAL"))return "Natural Gas";
+ if(u.startsWith("ZINC"))return "Zinc";
+ return null;
+}
+function pdfNum(s){let v=parseFloat(String(s||"").replace(/,/g,""));return isNaN(v)?0:v}
+async function handlePDFUpload(inp){
+ let f=inp.files[0];inp.value="";if(!f)return;
+ $("pdfPreview").innerHTML="<div class='pdfPreview'>Reading PDF...</div>";
+ try{
+  if(!window.pdfjsLib)return alert("PDF Library Not Loaded");
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  let buf=await f.arrayBuffer();
+  let pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  let allLines=[];
+  for(let p=1;p<=pdf.numPages;p++){
+   let page=await pdf.getPage(p);
+   let tc=await page.getTextContent();
+   let rows={};
+   tc.items.forEach(it=>{
+    let y=Math.round(it.transform[5]);
+    if(!rows[y])rows[y]=[];
+    rows[y].push({x:it.transform[4],str:it.str});
+   });
+   Object.keys(rows).sort((a,b)=>b-a).forEach(y=>{
+    let line=rows[y].sort((a,b)=>a.x-b.x).map(o=>o.str).join(" ").replace(/\s+/g," ").trim();
+    if(line)allLines.push(line);
+   });
+  }
+  let parsed=parsePdfLines(allLines);
+  pdfParsed=parsed;
+  if(!parsed.length){$("pdfPreview").innerHTML="<div class='pdfPreview'>No Items Found. Check PDF Format.</div>";return}
+  let h=`<div class='pdfPreview'><b>PDF Preview - ${parsed.length} Items Found</b>`;
+  parsed.forEach((r,i)=>{h+=`<div class='pdfPreviewRow'><span><b>${r.item}</b> | Qty ${q2(r.qty)} | P&L ${fmt(r.pnl)}</span><span><small>Total ${r.totalQty} - Closing ${r.closingQty}</small></span></div>`});
+  h+=`<button class='btn greenBtn' onclick='confirmPdfTrades()'>Add All To Trades</button><button class='btn' style='background:#94a3b8' onclick='pdfParsed=[];document.getElementById("pdfPreview").innerHTML=""'>Cancel</button></div>`;
+  $("pdfPreview").innerHTML=h;
+ }catch(e){$("pdfPreview").innerHTML="<div class='pdfPreview'>PDF Read Failed: "+e.message+"</div>"}
+}
+function parsePdfLines(lines){
+ let starts=[];
+ lines.forEach((ln,i=>{
+  let up=ln.toUpperCase();
+  let m=up.match(/\b(SILVERM|SILVER|GOLDM|GOLD|CRUDEOIL|COPPER|NATURAL\s*GAS|ZINC)\b/);
+  if(m&&!/TOTAL|GROSS|BROKERAGE|MCX|STATEMENT|CLIENT|ACCOUNT/.test(up)){
+   let item=mapPdfItem(m[1]);
+   if(item)starts.push({idx:i,item:item,raw:m[1]});
+  }
+ });
+ let out=[];
+ starts.forEach((s,si)=>{
+  let end=si+1<starts.length?starts[si+1].idx:lines.length;
+  let block=lines.slice(s.idx,end);
+  let blockText=block.join(" ");
+  if(/MCX/.test(blockText)&&block.length<3)return;
+  let totalQty=0,closingQty=0,foundTotal=false;
+  for(let ln of block){
+   let up=ln.toUpperCase();
+   if(up.includes("TOTAL")&&!up.includes("GROSS")){
+    let nums=(ln.match(/(\d[\d,]*\.\d+|\d[\d,]*)/g)||[]).map(pdfNum);
+    if(nums.length){totalQty=nums[0];foundTotal=true;break}
+   }
+  }
+  if(!foundTotal){
+   let nums=(blockText.match(/(\d[\d,]*\.\d+)/g)||[]).map(pdfNum);
+   if(nums.length)totalQty=nums[0];
+  }
+  for(let ln of block){
+   let up=ln.toUpperCase();
+   if(up.includes("CLOSING")&&!up.includes("TOTAL")){
+    let nums=(ln.match(/(\d[\d,]*\.\d+|\d[\d,]*)/g)||[]).map(pdfNum);
+    if(nums.length){closingQty=nums[0];break}
+   }
+  }
+  let gross=0,grossFound=false;
+  for(let ln of block){
+   let up=ln.toUpperCase();
+   if(up.includes("GROSS")){
+    let gm=ln.match(/([\d,]+\.\d+|[\d,]+)\s*(DR|CR)/i);
+    if(gm){gross=pdfNum(gm[1]);if(/DR/i.test(gm[2]))gross=-Math.abs(gross);else gross=Math.abs(gross);grossFound=true;break}
+    let nums=(ln.match(/(\d[\d,]*\.\d+)/g)||[]).map(pdfNum);
+    if(nums.length){gross=nums[nums.length-1];grossFound=true;break}
+   }
+  }
+  if(!grossFound)return;
+  let qty=totalQty-closingQty;
+  if(qty<0)qty=totalQty;
+  out.push({item:s.item,qty:qty,pnl:gross,totalQty:totalQty,closingQty:closingQty});
+ });
+ return out;
+}
+function confirmPdfTrades(){
+ if(!pdfParsed.length)return alert("No PDF Data");
+ let admin=$("tAdmin").value||"-",k=$("tClient").value,v=$("tVendor").value||"-";
+ let cl=clientByKey(k),c=cl?cl.name:"Self",cid=cl?keyOf(cl):"";
+ if(k&&k!=="Self"&&v&&v!=="-"){
+  if(!S.clientVendor)S.clientVendor={};
+  S.clientVendor[String(k)]=v;
+  if(cl)cl.vendor=v;
+ }
+ pdfParsed.forEach((r,i)=>{
+  let q=parseFloat(r.qty)||0;
+  let b=brkPer(k,r.item),cm=commPer(v,r.item,k);
+  let brkVal=b==null?0:(q>0?b*q:0);
+  let commVal=cm==null?0:(q>0?cm*q:0);
+  S.trades.push({id:Date.now()+Math.random()*100000+i,admin,c,clientKey:cl?k:"",clientId:cid,v,settlement:0,item:r.item,qty:q,pnl:r.pnl,brk:brkVal,comm:commVal});
+ });
+ pdfParsed=[];
+ $("pdfPreview").innerHTML="";
+ save();alert("PDF Trades Added");
+}
 resetRows();render();
 </script></body></html>
