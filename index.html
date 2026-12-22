@@ -514,7 +514,7 @@ function saveCommAll(){
   let idx=S.comm.findIndex(y=>y.vendor==v&&String(y.clientKey||"")==String(k)&&y.item==it);
   if(val===""){if(idx>=0)S.comm.splice(idx,1);return}
   let amt=parseFloat(val)||0;
-  if(idx>=0){S.comm[idx].amt=perLot;S.comm[idx].client=c?c.name:""}
+  if(idx>=0){S.comm[idx].amt=amt;S.comm[idx].client=c?c.name:""}
   else S.comm.push({vendor:v,client:c?c.name:"",clientKey:k,item:it,amt});
  });
  save();autoAll();alert("Saved");
@@ -748,7 +748,7 @@ async function handlePDFUpload(inp){
 }
 function parsePdfLines(lines){
  let starts=[];
- lines.forEach((ln,i=>{
+ lines.forEach((ln,i)=>{
   let up=ln.toUpperCase();
   let m=up.match(/\b(SILVERM|SILVER|GOLDM|GOLD|CRUDEOIL|COPPER|NATURAL\s*GAS|ZINC)\b/);
   if(m&&!/TOTAL|GROSS|BROKERAGE|MCX|STATEMENT|CLIENT|ACCOUNT/.test(up)){
