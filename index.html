@@ -777,8 +777,9 @@ function parsePdfLines(lines){
   for(let ln of block){
    let up=ln.toUpperCase();
    if(up.includes("CLOSING")&&!up.includes("TOTAL")){
-    let nums=(ln.match(/(\d[\d,]*\.\d+|\d[\d,]*)/g)||[]).map(pdfNum);
-    if(nums.length){closingQty=nums[0];break}
+    let closePart=up.split("CLOSING")[1]||"";
+    let closeNums=(closePart.match(/(\d[\d,]*\.\d+|\d[\d,]*)/g)||[]).map(pdfNum);
+    if(closeNums.length){closingQty=closeNums[0];break}
    }
   }
   let gross=0,grossFound=false;
@@ -793,7 +794,7 @@ function parsePdfLines(lines){
   }
   if(!grossFound)return;
   let qty=totalQty-closingQty;
-  if(qty<0)qty=totalQty;
+  if(qty<0)qty=0;
   out.push({item:s.item,qty:qty,pnl:gross,totalQty:totalQty,closingQty:closingQty});
  });
  return out;
